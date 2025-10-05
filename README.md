@@ -1,10 +1,10 @@
 # SMRTup
 
-**SMRTup** (Shared Management of Radiation Treatment – Utility Platform) is an experimental implementation of the IHE-RO SMRT integration profile. It serves as a testbed to support the development and refinement of the SMRT interoperability standard.
+**SMRTup** (Shared Management of Radiation Treatment – Utility Platform) is an experimental implementation of the [IHE-RO SMRT integration profile](https://build.fhir.org/ig/IHE/RO.SMRT/branches/master/index.html). It enables early testing of SMRT workflows while the profile is under active development.
 
 ---
 
-## 🧬 Project Overview
+## 🌐 Project Overview
 
 SMRTup is designed to provide a practical environment for experimenting with the SMRT workflow profile during its development phase. It acts as a utility platform where developers can prototype, test, and iterate on profile transactions.
 
@@ -30,17 +30,24 @@ SMRTup is designed to provide a practical environment for experimenting with the
 ## 🚀 Usage
 
 1. Clone the repository:
+
    ```bash
-   git clone https://github.com/dwikler/smrtup.git
+   git clone https://github.com/ulb-medinfo/SMRTup.git
    cd smrtup
    ```
 
 2. Install dependencies:
+
    ```bash
-   pip install -r requirements.txt
+   # Using Poetry (recommended)
+   poetry install
+
+   # Or using pip
+   pip install .
    ```
 
 3. Run the testbed:
+
    ```bash
    python main.py
    ```
@@ -62,10 +69,10 @@ SMRTup is intended to evolve into a reference implementation of the SMRT interop
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please see the CONTRIBUTING.md for guidelines.
+Contributions are welcome! Please see the [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ---
 
 ## 📄 License
 
-This project is licensed under the MIT License. See the LICENSE file for details.
+This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file for details.

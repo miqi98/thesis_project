@@ -100,12 +100,13 @@ Pre-commit hooks automatically run on each commit to:
 
 ```
 smrtup/
-├── src/smrtup/          # Main package source code
-├── tests/               # Test files
-├── pyproject.toml       # Project configuration and dependencies
+├── src/smrtup/              # Main package source code
+├── tests/                   # Test files
+├── pyproject.toml           # Project configuration and dependencies
 ├── .pre-commit-config.yaml  # Pre-commit hooks configuration
-├── README.md           # User-focused documentation
-└── CONTRIBUTING.md     # This file
+├── LICENSE                  # Apache License 2.0
+├── README.md                # User-focused documentation
+└── CONTRIBUTING.md          # This file
 ```
 
 ## Guidelines
