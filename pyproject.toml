@@ -1,0 +1,40 @@
+[project]
+name = "smrtup"
+version = "0.1.0"
+description = ""
+authors = [{ name = "David Wikler", email = "david.wikler@ulb.ac.be" }]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.poetry]
+packages = [{ include = "smrtup", from = "src" }]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = ["pre-commit (>=4.3.0,<5.0.0)"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# E includes line-too-long (E501), D includes docstrings checks
+select = ["E", "F", "D"]
+# ignore rules conflicting with other, keeping D211 and D212
+# D203: Requires a blank line before class docstring.
+# D211: Disallows a blank line before class docstring.
+# D212: Requires the summary line of a multi-line docstring to be on the first line.
+# D213: Requires the summary line to be on the second line.
+ignore = ["D203", "D213"]
+
+[tool.ruff.lint.per-file-ignores]
+# Ignore `D104` (Missing docstring in public package) in all `__init__.py` files.
+"__init__.py" = ["D104"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+disallow_untyped_defs = false
