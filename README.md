@@ -69,10 +69,10 @@ SMRTup is intended to evolve into a reference implementation of the SMRT interop
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please see the [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+Contributions are welcome! Please see the [CONTRIBUTING.md](https://github.com/ulb-medinfo/smrtup/blob/main/CONTRIBUTING.md) for guidelines.
 
 ---
 
 ## 📄 License
 
-This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the Apache License 2.0. See the [LICENSE](https://github.com/ulb-medinfo/smrtup/blob/main/LICENSE) file for details.

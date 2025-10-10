@@ -1,0 +1,10 @@
+/* Override mkdocstrings blue colors with official IHE International purple colors */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #3E2C72;   /* Official IHE darker purple from SVG gradient for headers/banners */
+  --md-accent-fg-color: #50398B;    /* Official IHE lighter purple from SVG gradient for links/hover states */
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #8A7BC8;   /* #3E2C72 lightened to 67% for WCAG 4.5:1 contrast on dark backgrounds */
+  --md-accent-fg-color: #A594D1;    /* #3E2C72 lightened to 75% maintaining 8% brightness gap from Weber's Law */
+}
