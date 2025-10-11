@@ -56,3 +56,7 @@ scratch/
 # Markdown previews or temp files
 *.md~
 *.tmp
+
+# MkDocs
+site/
+

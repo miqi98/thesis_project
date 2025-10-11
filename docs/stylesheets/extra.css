@@ -8,3 +8,23 @@
   --md-primary-fg-color: #8A7BC8;   /* #3E2C72 lightened to 67% for WCAG 4.5:1 contrast on dark backgrounds */
   --md-accent-fg-color: #A594D1;    /* #3E2C72 lightened to 75% maintaining 8% brightness gap from Weber's Law */
 }
+
+/* Different logos for light and dark mode */
+[data-md-color-scheme="default"] .md-header__button.md-logo img {
+  content: url("../images/smrtup-icon-light.png");  /* Light mode logo */
+}
+
+[data-md-color-scheme="slate"] .md-header__button.md-logo img {
+  content: url("../images/smrtup-icon-dark.png");   /* Dark mode logo */
+}
+
+/* Increase logo size */
+.md-header__button.md-logo img {
+  height: 72px !important;  /* Default is 48px */
+  width: auto !important;
+}
+
+/* Fix horizontal jump from scrollbar appearance/disappearance */
+html {
+  overflow-y: scroll;  /* Always show vertical scrollbar space */
+}

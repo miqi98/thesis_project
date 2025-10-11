@@ -9,6 +9,7 @@ repo_url: https://github.com/ulb-medinfo/smrtup
 
 theme:
   name: material
+  logo: images/smrtup-icon.png
   palette:
     - scheme: slate
       primary: custom
