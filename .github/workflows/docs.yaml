@@ -29,5 +29,11 @@ jobs:
       - name: Install dependencies (including dev)
         run: poetry install --with dev
 
-      - name: Deploy docs
-        run: poetry run mkdocs gh-deploy --force
+      - name: Build docs
+        run: poetry run mkdocs build --clean
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
