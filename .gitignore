@@ -59,7 +59,13 @@ piccolo_migrations/
 # Ignore local test scripts
 test.py
 app/test.py
+testbase/
 
+# Ignore Python virtual environments
+testbase_env/
+
+# Ignore helper scripts
+check_tables.py
 
 # Markdown previews or temp files
 *.md~
