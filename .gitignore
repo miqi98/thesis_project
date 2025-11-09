@@ -53,6 +53,14 @@ coverage.xml
 # Scratch folder
 scratch/
 
+# Piccolo migrations
+piccolo_migrations/
+
+# Ignore local test scripts
+test.py
+app/test.py
+
+
 # Markdown previews or temp files
 *.md~
 *.tmp
