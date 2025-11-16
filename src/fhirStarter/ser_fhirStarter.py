@@ -1,29 +1,22 @@
 """FHIRStarter app for handling Patient and ServiceRequest resources using Piccolo ORM."""
 
-# Import core server and FHIR resource models
 import uvicorn
+import uuid
 from fhir.resources.patient import Patient
 from fhir.resources.servicerequest import ServiceRequest
 
-# Import FHIRStarter framework components
 from fhirstarter import FHIRStarter, FHIRProvider, InteractionContext
-from fhirstarter.exceptions import FHIRResourceNotFoundError, FHIRUnprocessableEntityError
+from fhirstarter.exceptions import FHIRResourceNotFoundError
 
-# Standard libraries
-
-# Import Piccolo ORM tables for Patient and ServiceRequest
-from smrt_project.tables import PatientTable
-from smrt_project.tables import ServiceRequestTable
+from smrt_project.tables import PatientTable, ServiceRequestTable
 
 # Initialize the FastAPI-compatible FHIR app
 app = FHIRStarter()
 
-# Create a  FhirStarter decorator (a function) thet modifie the behavior of our resourses
-# whithout change to it source code
-provider = FHIRProvider()  # exclusively for interaction fhir resources on resources specification like patient
+# Provider = décorateur qui relie mes handlers CRUD aux ressources FHIR
+provider = FHIRProvider()
 
 
-# Root endpoint for basic health check
 @app.get("/")
 def root_app():
     """Root endpoint for health check."""
@@ -33,105 +26,120 @@ def root_app():
 # -------------------- PATIENT RESOURCE --------------------
 
 
-# Read a Patient resource by ID
-# By defining handler that we will decorate using @provider.operation( resource)
-# and this handler will treat the request or specific operation(CRUD)
-# Since we will be interacting with  the database on the orm  and it can take time it is better to use
-# async in the def of the function and await later so that other requests that don't need the orm or
-# are more quick can be run while this one is running in the back
 @provider.read(Patient)
 async def patient_read(context: InteractionContext, id_: str) -> Patient:
     """Retrieve a Patient resource from the database by ID."""
     row = await PatientTable.select().where(PatientTable.id == id_).first()
     if not row:
         raise FHIRResourceNotFoundError
-    # Return the validated FHIR Patient model
-    return Patient.model_validate_json(row.data)
+    # Retourner la ressource validée FHIR
+    return Patient.model_validate(row.data)
 
 
-# Create a new Patient resource
 @provider.create(Patient)
-async def patient_create(context: InteractionContext, resource: Patient) -> str:
-    """Create and store a new Patient resource in the database."""
-    id_ = resource.id
-    if not id_:
-        raise FHIRUnprocessableEntityError(code="422", details_text="Patient resource must have an ID")
+async def patient_create(context: InteractionContext, resource: Patient) -> Patient:
+    """Create a new Patient resource.
 
-    # Check for duplicate ID
+    Selon la spec FHIR, l'id envoyé par le client doit être ignoré.
+    Je génère donc toujours un nouvel id côté serveur.
+    """
+    id_ = str(uuid.uuid4())
+
+    # Vérifier qu'il n'y a pas déjà une ressource avec ce nouvel id (très improbable avec UUID)
     existing = await PatientTable.select().where(PatientTable.id == id_).first()
     if existing:
-        raise FHIRUnprocessableEntityError(code="422", details_text="Patient with this ID already exists")
+        # Cas rare, mais je protège quand même
+        raise FHIRResourceNotFoundError
 
-    # Save the new patient to the database
+    # Sauvegarder la ressource avec l'id généré
+    resource.id = id_
     await PatientTable(id=id_, data=resource.model_dump()).save()
-    return id_
+
+    # Retourner la ressource complète avec son nouvel id
+    return resource
 
 
-# Update an existing Patient resource
 @provider.update(Patient)
-async def patient_update(context: InteractionContext, id_: str, resource: Patient) -> str:
-    """Create and store a new ServiceRequest resource in the database."""
+async def patient_update(context: InteractionContext, id_: str, resource: Patient) -> Patient:
+    """Update an existing Patient resource by ID."""
     row = await PatientTable.select().where(PatientTable.id == id_).first()
     if not row:
         raise FHIRResourceNotFoundError
 
-    # Update the patient record
     await PatientTable.update({PatientTable.data: resource.model_dump()}).where(PatientTable.id == id_).run()
+    resource.id = id_
+    return resource
+
+
+@provider.delete(Patient)
+async def patient_delete(context: InteractionContext, id_: str) -> str:
+    """Delete a Patient resource from the database by ID."""
+    row = await PatientTable.select().where(PatientTable.id == id_).first()
+    if not row:
+        raise FHIRResourceNotFoundError
+
+    await PatientTable.delete().where(PatientTable.id == id_).run()
     return id_
 
 
 # -------------------- SERVICEREQUEST RESOURCE --------------------
 
 
-# Read a ServiceRequest resource by ID
 @provider.read(ServiceRequest)
 async def servicerequest_read(context: InteractionContext, id_: str) -> ServiceRequest:
     """Retrieve a ServiceRequest resource from the database by ID."""
     row = await ServiceRequestTable.select().where(ServiceRequestTable.id == id_).first()
     if not row:
         raise FHIRResourceNotFoundError
-    # Return the validated FHIR ServiceRequest model
     return ServiceRequest.model_validate_json(row.data)
 
 
-# Create a new ServiceRequest resource
 @provider.create(ServiceRequest)
-async def servicerequest_create(context: InteractionContext, resource: ServiceRequest) -> str:
-    """Create and store a new ServiceRequest resource in the database."""
-    id_ = resource.id
-    if not id_:
-        raise FHIRUnprocessableEntityError(code="422", details_text="ServiceRequest must have an ID")
+async def servicerequest_create(context: InteractionContext, resource: ServiceRequest) -> ServiceRequest:
+    """Create a new ServiceRequest resource.
 
-    # Check for duplicate ID
+    Même logique que pour Patient : j’ignore l’id du client et j’en génère un nouveau.
+    """
+    id_ = str(uuid.uuid4())
+
     existing = await ServiceRequestTable.select().where(ServiceRequestTable.id == id_).first()
     if existing:
-        raise FHIRUnprocessableEntityError(code="422", details_text="ServiceRequest with this ID already exists")
+        raise FHIRResourceNotFoundError
 
-    # Save the new service request to the database
+    resource.id = id_
     await ServiceRequestTable(id=id_, data=resource.model_dump()).save()
-    return id_
+    return resource
 
 
-# Update an existing ServiceRequest resource
 @provider.update(ServiceRequest)
-async def servicerequest_update(context: InteractionContext, id_: str, resource: ServiceRequest) -> str:
-    """Update an existing ServiceRequest resource in the database."""
+async def servicerequest_update(context: InteractionContext, id_: str, resource: ServiceRequest) -> ServiceRequest:
+    """Update an existing ServiceRequest resource by ID."""
     row = await ServiceRequestTable.select().where(ServiceRequestTable.id == id_).first()
     if not row:
         raise FHIRResourceNotFoundError
 
-    # Update the service request record
     await (
         ServiceRequestTable.update({ServiceRequestTable.data: resource.model_dump()})
         .where(ServiceRequestTable.id == id_)
         .run()
     )
+    resource.id = id_
+    return resource
+
+
+@provider.delete(ServiceRequest)
+async def servicerequest_delete(context: InteractionContext, id_: str) -> str:
+    """Delete a ServiceRequest resource from the database by ID."""
+    row = await ServiceRequestTable.select().where(ServiceRequestTable.id == id_).first()
+    if not row:
+        raise FHIRResourceNotFoundError
+
+    await ServiceRequestTable.delete().where(ServiceRequestTable.id == id_).run()
     return id_
 
 
 # Register all resource handlers with the app
-app.add_providers(provider)  # this actually what create the endpoint
+app.add_providers(provider)
 
-# Entry point to run the app with Uvicorn
 if __name__ == "__main__":
     uvicorn.run("ser_fhirStarter:app", use_colors=True, reload=True)
