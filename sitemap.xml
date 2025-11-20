@@ -2,10 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://ulb-medinfo.github.io/smrtup/</loc>
-         <lastmod>2025-11-16</lastmod>
+         <lastmod>2025-11-20</lastmod>
     </url>
     <url>
          <loc>https://ulb-medinfo.github.io/smrtup/reference/</loc>
-         <lastmod>2025-11-16</lastmod>
+         <lastmod>2025-11-20</lastmod>
+    </url>
+    <url>
+         <loc>https://ulb-medinfo.github.io/smrtup/use_cases/overview/</loc>
+         <lastmod>2025-11-20</lastmod>
+    </url>
+    <url>
+         <loc>https://ulb-medinfo.github.io/smrtup/use_cases/smrtup_usecase1/</loc>
+         <lastmod>2025-11-20</lastmod>
+    </url>
+    <url>
+         <loc>https://ulb-medinfo.github.io/smrtup/use_cases/smrtup_usecase2/</loc>
+         <lastmod>2025-11-20</lastmod>
     </url>
 </urlset>
