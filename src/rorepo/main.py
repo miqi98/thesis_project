@@ -1,0 +1,10 @@
+# src/rorepo/main.py
+from fastapi import FastAPI
+from src.rorepo.api import patient, service_request
+
+app = FastAPI(title="SMRTup FHIR Simulation")
+
+# Include routers from separate modules
+app.include_router(patient.router, prefix="/Patient", tags=["Patient"])
+app.include_router(service_request.router, prefix="/ServiceRequest", tags=["ServiceRequest"])
+
