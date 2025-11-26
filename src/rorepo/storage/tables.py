@@ -1,10 +1,9 @@
 # src/rorepo/storage/tables.py
 from piccolo.table import Table
 from piccolo.columns import Varchar, JSON, UUID
-from src.rorepo.storage.piccolo_app import DB
 
 
-class PatientTable(Table, db=DB):
+class PatientTable(Table):
     """Stores Patient resources with FHIR-compliant structure."""
     id = UUID(primary_key=True)  # FHIR resource ID
     # Optional: indexed fields for queries
@@ -15,7 +14,7 @@ class PatientTable(Table, db=DB):
     data = JSON()  # Full Patient resource as JSON
 
 
-class ServiceRequestTable(Table, db=DB):
+class ServiceRequestTable(Table):
     """Stores ServiceRequest resources with FHIR-compliant structure."""
     id = UUID(primary_key=True)  # FHIR resource ID
     code = Varchar(length=100, index=True, null=True)  # optional searchable field
