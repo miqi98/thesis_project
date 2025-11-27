@@ -1,10 +1,11 @@
-from fastapi.responses import JSONResponse
+"""Patient storage operations for managing patient data in the database."""
+
 from src.rorepo.storage.tables import PatientTable
-from src.rorepo.helpers.fhir_utils import operation_outcome
 from src.rorepo.models.patient_model import CustomPatient
 
 # Save new patient
 async def save_patient(id_: str, resource: CustomPatient):
+    """Save a new patient to the database."""
     existing = await PatientTable.select().where(PatientTable.id == id_).first()
     if existing:
         raise ValueError("Patient already exists")
@@ -20,8 +21,8 @@ async def save_patient(id_: str, resource: CustomPatient):
     return resource
 
 
-# Update existing patient
 async def update_patient(id_: str, resource: CustomPatient):
+    """Update an existing patient in the database."""
     existing = await PatientTable.select().where(PatientTable.id == id_).first()
     if not existing:
         raise ValueError("Patient not found")
@@ -37,8 +38,8 @@ async def update_patient(id_: str, resource: CustomPatient):
     return resource
 
 
-# Delete patient
 async def delete_patient(id_: str):
+    """Delete a patient from the database."""
     existing = await PatientTable.select().where(PatientTable.id == id_).first()
     if not existing:
         raise ValueError("Patient not found")
@@ -48,6 +49,7 @@ async def delete_patient(id_: str):
 
 
 async def read_patient(id_: str) -> CustomPatient | None:
+    """Read a patient from the database by ID."""
     existing = await PatientTable.select().where(PatientTable.id == id_).first()
     if not existing:
         return None

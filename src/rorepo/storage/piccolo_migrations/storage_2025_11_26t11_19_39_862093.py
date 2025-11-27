@@ -1,3 +1,5 @@
+"""Migration for initial table creation."""
+
 from piccolo.apps.migrations.auto.migration_manager import MigrationManager
 from piccolo.columns.column_types import JSON
 from piccolo.columns.column_types import UUID
@@ -12,6 +14,7 @@ DESCRIPTION = "True"
 
 
 async def forwards():
+    """Apply the migration to create tables."""
     manager = MigrationManager(
         migration_id=ID, app_name="storage", description=DESCRIPTION
     )

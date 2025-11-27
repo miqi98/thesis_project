@@ -1,3 +1,5 @@
+"""Piccolo configuration for the database."""
+
 from piccolo.conf.apps import AppRegistry
 from piccolo.engine.sqlite import SQLiteEngine
 

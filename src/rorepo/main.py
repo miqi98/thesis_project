@@ -1,4 +1,6 @@
 # src/rorepo/main.py
+"""Main FastAPI application for the FHIR repository."""
+
 from fastapi import FastAPI
 from src.rorepo.api import patient, service_request
 
