@@ -1,0 +1,83 @@
+
+%% Minimal use case with the fewest possible transactions between actors allowing:
+%% - scheduling of treatment sessions at the TMS for appointments defined at the ROIS
+%% - reviewing of treatment sessions at the ROIS
+%% Note: exchange of treatment prescription is not included.
+sequenceDiagram
+    participant ROIS
+    participant ROREPO
+    participant TMS
+    %% A user action or an automated trigger initiates the creation of a new patient in the ROIS
+    ROIS->>ROIS: Import or Create patient
+    activate ROIS
+    %% The ROIS initiates the FHIR Patient create interaction 
+    ROIS->>ROREPO: Create Patient
+    deactivate ROIS
+    %% A user action or an automated trigger initiates the scheduling
+    %% of fraction appointments for the prescribed course on the designated treatment unit. 
+    ROIS->>ROIS: Schedule Appointments
+    activate ROIS
+    %% The ROIS initiates a FHIR transaction Bundle to create multiple Appointment for the prescribed course.
+    ROIS->>ROREPO: Create Appointment Bundle
+    %% A user action or an automated trigger initiates the import of one or more treatment plans
+    %% for the prescribed course 
+    deactivate ROIS
+    TMS->>TMS: Import DICOM RT (Ion) Plan(s)
+    %% A user action initiates the approval of the treatment plans
+    TMS->>TMS: Approve DICOM RT (Ion) Plan(s)
+    activate TMS
+    %% The TMS initiates a FHIR transaction Bundle to create multiple Radiotherapy Treatment Plan
+    %% https://build.fhir.org/ig/HL7/codex-radiation-therapy/StructureDefinition-codexrt-radiotherapy-treatment-plan.html
+    TMS->>ROREPO: Create Radiotherapy Treatment Plan Bundle (planned)
+    %% The TMS initiates the FHIR Appointment search interaction based on the patient identifier
+    %% of the treatment plans
+    TMS->>ROREPO: Search Appointments
+    %% A user action or an automated trigger initiates the scheduling of the treatment sessions
+    %% for the approved plans.
+    deactivate TMS
+    TMS->>TMS: Schedule Sessions
+    activate TMS
+    %% The TMS initiates a FHIR transaction Bundle to create multiple planned Radiotherapy Treatment Session
+    %% for the prescribed course.
+    %% https://www.hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition-codexrt-radiotherapy-treatment-session.html
+    TMS->>ROREPO: Create Radiotherapy Treatment Session Bundle (planned)
+    deactivate TMS
+    %% A user or patient action or an automated trigger initiates patient check-in
+    ROIS->>ROIS: Perform Patient Check-In
+    activate ROIS
+    %% The ROIS initiates the FHIR Radiotherapy Treatment Session search interaction
+    %% based on the patient identifier and current date
+    ROIS->>ROREPO: Search Radiotherapy Treatment Session
+    %% The ROIS initiates the FHIR Radiotherapy Treatment Session update interaction
+    %% to set the first matching Radiotherapy Treatment Session status to arrived
+    ROIS->>ROREPO: Update Radiotherapy Treatment Session (arrived)
+    deactivate ROIS
+    %% The TMS needs to know which patients are checked-in as TMS generally only makes
+    %% the UPS available after the patient is checked in
+    TMS->>TMS: Poll for checked-in patients
+    activate TMS
+    %% The TMS initiates the FHIR Radiotherapy Treatment Session search interaction
+    %% based on the patient identifier and arrived status  
+    TMS->>ROREPO: Search Radiotherapy Treatment Session (arrived)
+    %% The TMS perfoms patient check-in
+    TMS->>TMS: Perfom Patient Check-In
+    deactivate TMS
+    %% The start of the treatment session is triggered by the TDD by setting
+    %% the state of the UPS worklist item managed by the TMS to IN-PROGRESS
+    TMS->>TMS: Start Treatment Session
+    activate TMS
+    %% The TMS initiates the FHIR Radiotherapy Treatment Session update interaction
+    %% to set the Radiotherapy Treatment Session status to in-progress   
+    TMS->>ROREPO: Update Radiotherapy Treatment Session (in-progress)
+    deactivate TMS
+    %% The closing of the treatment session is triggered by the TDD by setting 
+    %%  the state of the UPS worklist item managed by the TMS to COMPLETE or CANCELED
+    TMS->>TMS: Close Treatment Session
+    activate TMS
+    %% The TMS initiates the FHIR Radiotherapy Treatment Session update interaction
+    %% to set the Radiotherapy Treatment Session status to finished or cancelled    
+    TMS->>ROREPO: Update Radiotherapy Treatment Session (finished/cancelled)
+    %% The TMS initiates a FHIR transaction Bundle to create multiple Radiotherapy Treated Plan
+    %% from performed information of the closed treatment session    
+    TMS->>ROREPO: Create Radiotherapy Treated Plan Bundle
+    deactivate TMS

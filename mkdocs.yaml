@@ -36,6 +36,10 @@ extra_css:
 
 nav:
   - Home: index.md
+  - Use Cases:
+      - Overview: use_cases/overview.md
+      - Case 1 - Review: use_cases/smrtup_usecase1.md
+      - Case 2 - Prescribe and Review: use_cases/smrtup_usecase2.md
   - API Reference: reference.md
 
 plugins:
@@ -53,6 +57,10 @@ markdown_extensions:
       anchor_linenums: true
   - pymdownx.inlinehilite
   - pymdownx.snippets
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - admonition
   - pymdownx.details
