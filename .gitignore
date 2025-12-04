@@ -59,4 +59,9 @@ scratch/
 
 # MkDocs
 site/
-dbfhir.sql/
+
+# Local database file
+src/rorepo/database
+
+# Ignore Piccolo migrations
+src/rorepo/storage/piccolo_migrations/

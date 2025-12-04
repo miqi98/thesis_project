@@ -1,15 +1,13 @@
 """Patient storage operations for managing patient data in the database."""
 
+import json
+
 from src.rorepo.storage.tables import PatientTable
 from src.rorepo.models.patient_model import CustomPatient
 
 # Save new patient
 async def save_patient(id_: str, resource: CustomPatient):
     """Save a new patient to the database."""
-    existing = await PatientTable.select().where(PatientTable.id == id_).first()
-    if existing:
-        raise ValueError("Patient already exists")
-
     resource.id = id_
     await PatientTable(
         id=id_,
@@ -48,13 +46,10 @@ async def delete_patient(id_: str):
     return {"deleted": id_}
 
 
-async def read_patient(id_: str) -> CustomPatient | None:
+async def read_patient(id_: str):
     """Read a patient from the database by ID."""
-    existing = await PatientTable.select().where(PatientTable.id == id_).first()
+    existing = await PatientTable.objects().get(PatientTable.id == id_)
     if not existing:
         return None
+    return json.loads(existing.data)   # convert string → dict
 
-    payload = existing.data
-    if isinstance(payload, str):
-        return CustomPatient.model_validate_json(payload)
-    return CustomPatient.model_validate(payload)
