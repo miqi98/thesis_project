@@ -1,0 +1,23 @@
+{
+  "ver": "1",
+  "type": "http",
+  "name": "Delete ServiceRequest",
+  "params": [],
+  "req": {
+    "method": "DELETE",
+    "url": "{{base_url}}/ServiceRequest/{{serviceRequestId}}",
+    "headers": [],
+    "body": {
+      "type": "none"
+    },
+    "script": {},
+    "assert": [
+      {
+        "type": "status",
+        "operator": "eq",
+        "expect": "200"
+      }
+    ],
+    "tests": []
+  }
+}

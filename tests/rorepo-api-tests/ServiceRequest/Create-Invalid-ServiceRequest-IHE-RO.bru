@@ -1,0 +1,53 @@
+{
+  "ver": "1",
+  "type": "http",
+  "name": "Create Invalid ServiceRequest (Missing ACSN)",
+  "params": [],
+  "req": {
+    "method": "POST",
+    "url": "{{base_url}}/ServiceRequest",
+    "headers": [
+      {
+        "name": "Content-Type",
+        "value": "application/json"
+      }
+    ],
+    "body": {
+      "type": "json",
+      "json": {
+        "resourceType": "ServiceRequest",
+        "status": "active",
+        "intent": "order",
+        "subject": {
+          "reference": "Patient/{{patientId}}",
+          "type": "Patient"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "447231006",
+              "display": "Computed tomography of abdomen"
+            }
+          ]
+        }
+        // Intentionally missing the ACSN identifier block
+      }
+    },
+    "script": {},
+    "assert": [
+      {
+        "type": "status",
+        "operator": "eq",
+        "expect": "422" 
+      },
+      {
+        "type": "json",
+        "value": "detail[0].msg",
+        "operator": "contains",
+        "expect": "IHE-RO constraint: ServiceRequest.identifier must include accession number (ACSN)"
+      }
+    ],
+    "tests": []
+  }
+}

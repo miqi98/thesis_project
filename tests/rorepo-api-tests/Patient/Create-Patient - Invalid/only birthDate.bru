@@ -1,0 +1,35 @@
+{
+  "ver": "1",
+  "type": "http",
+  "name": "POST Patient - Invalid (only gender)",
+  "req": {
+    "method": "POST",
+    "url": "{{base_url}}/Patient",
+    "headers": [
+      {
+        "name": "Content-Type",
+        "value": "application/json"
+      }
+    ],
+    "body": {
+      "type": "json",
+      "json": {
+        "resourceType": "Patient",
+        "gender": "male"
+      }
+    },
+    "assert": [
+      {
+        "type": "status",
+        "operator": "eq",
+        "expect": "422"
+      },
+      {
+        "type": "body",
+        "path": "issue[0].details.text",
+        "operator": "contains",
+        "expect": "Patient must have at least a name, identifier, or telecom"
+      }
+    ]
+  }
+}

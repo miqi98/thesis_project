@@ -1,0 +1,84 @@
+{
+  "ver": "1",
+  "type": "http",
+  "name": "6-Create-Patient-Telecom-Only",
+  "params": [],
+  "req": {
+    "method": "POST",
+    "url": "{{base_url}}/Patient",
+    "headers": [
+      {
+        "name": "Content-Type",
+        "value": "application/json"
+      }
+    ],
+    "body": {
+      "type": "json",
+      "json": {
+        "resourceType": "Patient",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+32-123-456-789",
+            "use": "mobile"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1990-01-01",
+        "address": [
+          {
+            "use": "home",
+            "line": ["123 Main Street"],
+            "city": "Brussels",
+            "postalCode": "1000",
+            "country": "Belgium"
+          }
+        ],
+        "maritalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+              "code": "M",
+              "display": "Married"
+            }
+          ]
+        },
+        "communication": [
+          {
+            "language": {
+              "coding": [
+                {
+                  "system": "urn:ietf:bcp:47",
+                  "code": "en",
+                  "display": "English"
+                }
+              ]
+            },
+            "preferred": true
+          }
+        ],
+        "active": true
+      }
+    },
+    "script": {
+      "postAwt": [
+        "// Store the ID of the created patient (optional for chaining)",
+        "bru.setEnvVar(\"patientIdTelecom\", res.body.id);"
+      ]
+    },
+    "assert": [
+      {
+        "type": "status",
+        "operator": "eq",
+        "expect": "200"
+      },
+      {
+        "type": "json",
+        "value": "telecom[0].value",
+        "operator": "eq",
+        "expect": "+32-123-456-789"
+      }
+    ],
+    "tests": []
+  }
+}

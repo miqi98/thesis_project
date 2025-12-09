@@ -1,0 +1,29 @@
+{
+  "ver": "1",
+  "type": "http",
+  "name": "Delete Patient",
+  "params": [],
+  "req": {
+    "method": "DELETE",
+    "url": "{{base_url}}/Patient/{{patientId}}",
+    "headers": [],
+    "body": {
+      "type": "none"
+    },
+    "script": {},
+    "assert": [
+      {
+        "type": "status",
+        "operator": "eq",
+        "expect": "200"
+      },
+      {
+        "type": "json",
+        "value": "deleted",
+        "operator": "eq",
+        "expect": "{{patientId}}"
+      }
+    ],
+    "tests": []
+  }
+}

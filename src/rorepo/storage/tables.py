@@ -24,3 +24,15 @@ class ServiceRequestTable(Table):
     status = Varchar(length=50, index=True, null=True)  # optional searchable field
 
     data = JSON()  # Full ServiceRequest resource as JSON
+
+
+class AppointmentTable(Table):
+    """Stores Appointment resources with FHIR-compliant structure."""
+
+    id = UUID(primary_key=True)  # FHIR resource ID
+    status = Varchar(length=50, index=True, null=True)   # booked, arrived, fulfilled, cancelled
+    start = Varchar(length=30, index=True, null=True)    # start datetime (ISO string)
+    end = Varchar(length=30, index=True, null=True)      # end datetime (ISO string)
+    patient_ref = Varchar(length=100, index=True, null=True)  # reference to Patient resource
+
+    data = JSON()  # Full Appointment resource as JSON
