@@ -1,3 +1,15 @@
+meta {
+  name: valid(with all)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/Patient
+  body:json
+  auth: inherit
+}
+
 {
   "resourceType": "Patient",
   "name": [
@@ -23,4 +35,8 @@
   ],
   "gender": "female",
   "birthDate": "1990-01-01"
+}
+
+assert {
+  res.status eq 200
 }

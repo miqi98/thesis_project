@@ -1,3 +1,5 @@
+"""Migration to drop columns from ServiceRequestTable."""
+
 from piccolo.apps.migrations.auto.migration_manager import MigrationManager
 
 
@@ -7,6 +9,7 @@ DESCRIPTION = ""
 
 
 async def forwards():
+    """Apply the migration to drop columns."""
     manager = MigrationManager(
         migration_id=ID, app_name="core", description=DESCRIPTION
     )

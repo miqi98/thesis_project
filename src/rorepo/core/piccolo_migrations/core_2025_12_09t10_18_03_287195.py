@@ -1,3 +1,5 @@
+"""Migration to update core tables."""
+
 from piccolo.apps.migrations.auto.migration_manager import MigrationManager
 from piccolo.columns.column_types import Varchar
 from piccolo.columns.indexes import IndexMethod
@@ -7,8 +9,8 @@ ID = "2025-12-09T10:18:03:287195"
 VERSION = "1.30.0"
 DESCRIPTION = ""
 
-
 async def forwards():
+    """Apply the migration."""
     manager = MigrationManager(
         migration_id=ID, app_name="core", description=DESCRIPTION
     )

@@ -1,34 +1,43 @@
+"""Custom ServiceRequest model with validation constraints."""
+
+from pydantic import model_validator
 from fhir.resources.servicerequest import ServiceRequest
-from pydantic import root_validator
+
 
 class CustomServiceRequest(ServiceRequest):
+    """ServiceRequest profile with conditional intent rules.
+
+    - If no category: enforce IHE-RO (intent='order')
+    - If category present: enforce CodeX rules.
     """
-    Custom ServiceRequest model that enforces IHE Radiology (IHE-RO) constraints
-    on top of the FHIR core specification.
-    """
 
-    @root_validator
-    def check_constraints(cls, values):
-        # 1. Intent must be 'order'
-        if values.get("intent") != "order":
-            raise ValueError("IHE-RO constraint: ServiceRequest.intent must be 'order'")
+    @model_validator(mode="after")
+    def check_constraints(cls, values: "CustomServiceRequest"):
+        """Validate ServiceRequest constraints based on category."""
+        intent = values.intent
+        categories = values.category or []
 
-        # 2. Subject must reference a Patient
-        subject = values.get("subject")
-        if subject is None or subject.resource_type != "Patient":
-            raise ValueError("IHE-RO constraint: ServiceRequest.subject must reference a Patient")
+        # Collect category codes from CodeableConcept objects
+        codes = []
+        for cat in categories:
+            for coding in (cat.coding or []):
+                codes.append(coding.code)
 
-        # 3. Code must be present (procedure code)
-        if not values.get("code"):
-            raise ValueError("IHE-RO constraint: ServiceRequest.code is required")
+        # Intent rules
+        if not codes:
+            if intent != "order":
+                raise ValueError("IHE-RO constraint: intent must be 'order' when no category is given")
+        else:
+            if "course-prescription" in codes and intent != "original-order":
+                raise ValueError("CodeX constraint: course-prescription requires intent='original-order'")
+            if "course-plan" in codes and intent != "plan":
+                raise ValueError("CodeX constraint: course-plan requires intent='plan'")
 
-        # 4. Identifier must include accession number
-        identifiers = values.get("identifier", [])
-        accession_present = any(
-            id_.type and id_.type.coding and any(c.code == "ACSN" for c in id_.type.coding)
-            for id_ in identifiers
-        )
-        if not accession_present:
-            raise ValueError("IHE-RO constraint: ServiceRequest.identifier must include accession number (ACSN)")
+        # Common constraints
+        if not values.subject or not str(values.subject.reference).startswith("Patient/"):
+            raise ValueError("Constraint: ServiceRequest.subject must reference a Patient")
+
+        if not values.code or not values.code.concept or not values.code.concept.coding:
+            raise ValueError("Constraint: ServiceRequest.code.concept.coding is required")
 
         return values

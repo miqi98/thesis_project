@@ -1,10 +1,7 @@
 """Appointment API endpoints for managing FHIR Appointment resources."""
 
 from fastapi import APIRouter
-from fastapi.responses import JSONResponse
-import uuid
 
-from src.rorepo.helpers.fhir_utils import operation_outcome
 from src.rorepo.models.Appointment_model import CustomAppointment
 from src.rorepo.storage import appointment_store
 from src.rorepo.service.AppointmentService import AppointmentService
