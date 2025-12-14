@@ -7,7 +7,7 @@ from src.rorepo.storage.service_request_store import (
     get_service_request_by_id,
     save_service_request,
     update_service_request,
-    delete_service_request
+    delete_service_request,
 )
 from src.rorepo.helpers.fhir_utils import operation_outcome
 
@@ -18,8 +18,7 @@ async def create_course_prescription_logic(resource: RadiotherapyCoursePrescript
     existing = await get_service_request_by_id(id_)
     if existing:
         return JSONResponse(
-            status_code=409,
-            content=operation_outcome("RadiotherapyCoursePrescription already exists", "duplicate")
+            status_code=409, content=operation_outcome("RadiotherapyCoursePrescription already exists", "duplicate")
         )
 
     # Run CodeX constraints via model validation
@@ -38,8 +37,7 @@ async def update_course_prescription_logic(id_: str, resource: RadiotherapyCours
     existing = await get_service_request_by_id(id_)
     if not existing:
         return JSONResponse(
-            status_code=404,
-            content=operation_outcome("RadiotherapyCoursePrescription not found", "not-found")
+            status_code=404, content=operation_outcome("RadiotherapyCoursePrescription not found", "not-found")
         )
 
     try:
@@ -57,8 +55,7 @@ async def read_course_prescription_logic(id_: str):
     existing = await get_service_request_by_id(id_)
     if not existing:
         return JSONResponse(
-            status_code=404,
-            content=operation_outcome("RadiotherapyCoursePrescription not found", "not-found")
+            status_code=404, content=operation_outcome("RadiotherapyCoursePrescription not found", "not-found")
         )
 
     payload = existing.data
@@ -74,8 +71,7 @@ async def delete_course_prescription_logic(id_: str):
     row = await get_service_request_by_id(id_)
     if not row:
         return JSONResponse(
-            status_code=404,
-            content=operation_outcome("RadiotherapyCoursePrescription not found", "not-found")
+            status_code=404, content=operation_outcome("RadiotherapyCoursePrescription not found", "not-found")
         )
 
     await delete_service_request(id_)

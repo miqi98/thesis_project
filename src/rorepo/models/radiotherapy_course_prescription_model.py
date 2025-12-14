@@ -23,11 +23,7 @@ class RadiotherapyCoursePrescription(CustomServiceRequest):
 
         # 3. Category must include radiotherapy course-prescription
         categories = values.category or []
-        has_rt_category = any(
-            coding.code == "course-prescription"
-            for cat in categories
-            for coding in cat.coding or []
-        )
+        has_rt_category = any(coding.code == "course-prescription" for cat in categories for coding in cat.coding or [])
         if not has_rt_category:
             raise ValueError("CodeX constraint: category must include radiotherapy course-prescription")
 

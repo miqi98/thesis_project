@@ -20,7 +20,7 @@ class CustomServiceRequest(ServiceRequest):
         # Collect category codes from CodeableConcept objects
         codes = []
         for cat in categories:
-            for coding in (cat.coding or []):
+            for coding in cat.coding or []:
                 codes.append(coding.code)
 
         # Intent rules

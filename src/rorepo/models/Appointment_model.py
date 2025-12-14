@@ -3,11 +3,12 @@
 from fhir.resources.appointment import Appointment as FhirAppointment
 from pydantic import model_validator, ConfigDict
 
+
 # Custom subclass of FHIR Appointment
 class CustomAppointment(FhirAppointment):
     """Custom appointment model with CodeX RT constraints."""
 
-    model_config = ConfigDict(extra='allow')
+    model_config = ConfigDict(extra="allow")
     """Custom appointment model with CodeX RT constraints."""
 
     @model_validator(mode="after")
@@ -34,6 +35,7 @@ class CustomAppointment(FhirAppointment):
         if self.status not in allowed_status:
             raise ValueError(f"Appointment status must be one of {allowed_status}")
         return self
+
     @model_validator(mode="after")
     def check_time_consistency(self):
         """Ensure end time is later than start time."""

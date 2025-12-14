@@ -30,9 +30,9 @@ class AppointmentTable(Table):
     """Stores Appointment resources with FHIR-compliant structure."""
 
     id = UUID(primary_key=True)  # FHIR resource ID
-    status = Varchar(length=50, index=True, null=True)   # booked, arrived, fulfilled, cancelled
-    start = Varchar(length=30, index=True, null=True)    # start datetime (ISO string)
-    end = Varchar(length=30, index=True, null=True)      # end datetime (ISO string)
+    status = Varchar(length=50, index=True, null=True)  # booked, arrived, fulfilled, cancelled
+    start = Varchar(length=30, index=True, null=True)  # start datetime (ISO string)
+    end = Varchar(length=30, index=True, null=True)  # end datetime (ISO string)
     patient_ref = Varchar(length=100, index=True, null=True)  # reference to Patient resource
 
     data = JSON()  # Full Appointment resource as JSON

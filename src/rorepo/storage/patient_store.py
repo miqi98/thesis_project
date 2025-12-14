@@ -5,6 +5,7 @@ import json
 from src.rorepo.storage.tables import PatientTable
 from src.rorepo.models.patient_model import CustomPatient
 
+
 # Save new patient
 async def save_patient(id_: str, resource: CustomPatient):
     """Save a new patient to the database."""
@@ -25,12 +26,20 @@ async def update_patient(id_: str, resource: CustomPatient):
     if not existing:
         raise ValueError("Patient not found")
 
-    await PatientTable.update({
-        PatientTable.data: resource.model_dump_json(),
-        PatientTable.family_name: resource.name[0].family if resource.name else None,
-        PatientTable.given_name: " ".join(resource.name[0].given) if resource.name and resource.name[0].given else None,
-        PatientTable.birth_date: str(resource.birthDate) if resource.birthDate else None,
-    }).where(PatientTable.id == id_).run()
+    await (
+        PatientTable.update(
+            {
+                PatientTable.data: resource.model_dump_json(),
+                PatientTable.family_name: resource.name[0].family if resource.name else None,
+                PatientTable.given_name: " ".join(resource.name[0].given)
+                if resource.name and resource.name[0].given
+                else None,
+                PatientTable.birth_date: str(resource.birthDate) if resource.birthDate else None,
+            }
+        )
+        .where(PatientTable.id == id_)
+        .run()
+    )
 
     resource.id = id_
     return resource
@@ -51,5 +60,4 @@ async def read_patient(id_: str):
     existing = await PatientTable.objects().get(PatientTable.id == id_)
     if not existing:
         return None
-    return json.loads(existing.data)   # convert string → dict
-
+    return json.loads(existing.data)  # convert string → dict

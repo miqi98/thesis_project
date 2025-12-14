@@ -7,9 +7,10 @@ from src.rorepo.storage.service_request_store import (
     get_service_request_by_id,
     save_service_request,
     update_service_request,
-    delete_service_request
+    delete_service_request,
 )
 from src.rorepo.helpers.fhir_utils import operation_outcome
+
 
 async def create_service_request_logic(resource: ServiceRequest):
     """Create a new ServiceRequest."""
@@ -22,6 +23,7 @@ async def create_service_request_logic(resource: ServiceRequest):
     await save_service_request(id_, resource)
     return resource
 
+
 async def update_service_request_logic(id_: str, resource: ServiceRequest):
     """Update an existing ServiceRequest."""
     existing = await get_service_request_by_id(id_)
@@ -31,6 +33,7 @@ async def update_service_request_logic(id_: str, resource: ServiceRequest):
     await update_service_request(id_, resource)
     resource.id = id_
     return resource
+
 
 async def read_service_request_logic(id_: str):
     """Read a ServiceRequest by ID."""
@@ -44,6 +47,7 @@ async def read_service_request_logic(id_: str):
         if isinstance(payload, str)
         else ServiceRequest.model_validate(payload)
     )
+
 
 async def delete_service_request_logic(id_: str):
     """Delete a ServiceRequest by ID."""
