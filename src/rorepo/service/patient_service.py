@@ -29,7 +29,9 @@ async def create_patient(resource: dict):
     """Create now the patient with the correct dict so that this function always return  a CustomPatient."""
     patient = validator_patient(resource)
     id_ = str(uuid.uuid4())
-    return await patient_store.save_patient(id_, patient)
+    patient = await patient_store.save_patient(id_, patient)
+    patient.id = id_
+    return patient
 
 
 async def update_patient(id_: str, resource: CustomPatient):
