@@ -1,43 +1,43 @@
-"""Utilities for handling FHIR OperationOutcome resources in error responses."""
-
-from fastapi.responses import JSONResponse
+"""Mostly to intercept HTTP normal error  and transform them into opeartion outcome."""
 
 
-def operation_outcome(message: str, code: str = "invalid", severity: str = "error"):
-    """Create an OperationOutcome resource for error responses."""
-    return {
-        "resourceType": "OperationOutcome",
-        "issue": [{"severity": severity, "code": code, "details": {"text": message}}],
-    }
+class Issue:
+    """create a class to handle the message error from the validator."""
+
+    def __init__(self, message: str, code: str = "invalid", location: list[str] | None = None):
+        """Create the class so that i can stuck more easily the issue and  manipulate them."""
+        self.message = message
+        self.code = code
+        self.location = location or []
+
+    def to_dict(self):
+        """Parse the the message error into a right dict format."""
+        return {
+            "message": self.message,
+            "code": self.code,
+            "location": self.location,
+        }
 
 
-def raise_operation_outcome(message: str, code: str = "invalid", severity: str = "error", status_code: int = 400):
-    """Return a JSONResponse with OperationOutcome as the full body and correct HTTP status."""
-    outcome = operation_outcome(message, code=code, severity=severity)
-    return JSONResponse(status_code=status_code, content=outcome)
+class ValidationException(Exception):
+    """The class is the one that intercept the error and format them."""
 
+    def __init__(self, issues: list[Issue], status_code: int = 422):
+        """Initialize the Issue with a message."""
+        self.issues = issues
+        self.status_code = status_code
 
-def handle_validation_error(exc: Exception, status_code: int = 400) -> JSONResponse:
-    """Convert a ValidationError or ValueError into an OperationOutcome and return JSONResponse."""
-    if hasattr(exc, "errors"):  # Pydantic ValidationError
-        issues = []
-        inferred_status = 422  # default
-
-        for err in exc.errors():
-            if err["type"] == "value_error.missing":
-                code = "required"
-                inferred_status = 422
-            else:
-                code = "invalid"
-                inferred_status = 400
-
-            issues.append(
-                {"severity": "error", "code": code, "details": {"text": err["msg"]}, "location": err.get("loc", [])}
-            )
-
-        outcome = {"resourceType": "OperationOutcome", "issue": issues}
-        return JSONResponse(status_code=status_code or inferred_status, content=outcome)
-
-    else:  # plain ValueError
-        outcome = operation_outcome(str(exc), code="invalid", severity="error")
-        return JSONResponse(status_code=status_code or 400, content=outcome)
+    def to_operation_outcome(self):
+        """Use the issue class to  create the operationoutcome."""
+        return {
+            "resourceType": "OperationOutcome",
+            "issue": [
+                {
+                    "severity": "error",
+                    "code": issue.code,
+                    "details": {"text": issue.message},
+                    "location": issue.location,
+                }
+                for issue in self.issues
+            ],
+        }
