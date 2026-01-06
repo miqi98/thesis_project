@@ -54,6 +54,7 @@ disallow_untyped_defs = false
 explicit_package_bases = true
 #mypy_path = "src"
 namespace_packages = true
+files = ["src"]
 exclude = [
     "\\.cache",
     ".*pre-commit.*"
