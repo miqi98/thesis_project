@@ -22,7 +22,7 @@ class ServiceRequestTable(Table):
     id = UUID(primary_key=True)  # FHIR resource ID
     code = Varchar(length=100, index=True, null=True)  # optional searchable field
     status = Varchar(length=50, index=True, null=True)  # optional searchable field
-
+    patient_ref = Varchar(null=True)
     data = JSON()  # Full ServiceRequest resource as JSON
 
 

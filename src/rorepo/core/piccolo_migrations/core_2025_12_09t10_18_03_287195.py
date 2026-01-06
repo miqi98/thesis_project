@@ -9,11 +9,10 @@ ID = "2025-12-09T10:18:03:287195"
 VERSION = "1.30.0"
 DESCRIPTION = ""
 
+
 async def forwards():
     """Apply the migration."""
-    manager = MigrationManager(
-        migration_id=ID, app_name="core", description=DESCRIPTION
-    )
+    manager = MigrationManager(migration_id=ID, app_name="core", description=DESCRIPTION)
 
     manager.add_column(
         table_class_name="ServiceRequestTable",

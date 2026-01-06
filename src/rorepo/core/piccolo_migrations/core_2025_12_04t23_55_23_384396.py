@@ -10,9 +10,7 @@ DESCRIPTION = ""
 
 async def forwards():
     """Execute the forward migration."""
-    manager = MigrationManager(
-        migration_id=ID, app_name="", description=DESCRIPTION
-    )
+    manager = MigrationManager(migration_id=ID, app_name="", description=DESCRIPTION)
 
     def run():
         print(f"running {ID}")

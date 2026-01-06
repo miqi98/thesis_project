@@ -4,6 +4,7 @@ import json
 
 from src.rorepo.storage.tables import PatientTable
 from src.rorepo.models.patient_model import CustomPatient
+from src.rorepo.helpers import fhir_utils
 
 
 # Save new patient
@@ -24,7 +25,7 @@ async def update_patient(id_: str, resource: CustomPatient):
     """Update an existing patient in the database."""
     existing = await PatientTable.select().where(PatientTable.id == id_).first()
     if not existing:
-        raise ValueError("Patient not found")
+        raise fhir_utils.ValidationException([fhir_utils.Issue("Patient not found", code="not-found")], status_code=404)
 
     await (
         PatientTable.update(
@@ -49,7 +50,7 @@ async def delete_patient(id_: str):
     """Delete a patient from the database."""
     existing = await PatientTable.select().where(PatientTable.id == id_).first()
     if not existing:
-        raise ValueError("Patient not found")
+        raise fhir_utils.ValidationException([fhir_utils.Issue("Patient not found", code="not-found")], status_code=404)
 
     await PatientTable.delete().where(PatientTable.id == id_).run()
     return {"deleted": id_}
@@ -59,5 +60,8 @@ async def read_patient(id_: str):
     """Read a patient from the database by ID."""
     existing = await PatientTable.objects().get(PatientTable.id == id_)
     if not existing:
-        return None
+        raise fhir_utils.ValidationException(
+            [fhir_utils.Issue(message="Patient not found", code="not-found")], status_code=404
+        )
+
     return json.loads(existing.data)  # convert string → dict

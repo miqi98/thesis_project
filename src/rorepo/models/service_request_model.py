@@ -1,43 +1,96 @@
-"""Custom ServiceRequest model with validation constraints."""
+"""Creation of the custom service request."""
 
 from pydantic import model_validator
 from fhir.resources.servicerequest import ServiceRequest
+from src.rorepo.helpers.fhir_utils import Issue, ValidationException
 
 
 class CustomServiceRequest(ServiceRequest):
-    """ServiceRequest profile with conditional intent rules.
+    """ServiceRequest profile with IHE-RO constraints."""
 
-    - If no category: enforce IHE-RO (intent='order')
-    - If category present: enforce CodeX rules.
-    """
+    @model_validator(mode="before")
+    def check_constraints(cls, values):
+        """Adding contrains."""
+        errors = []
+        allowed_intents = ["order", "original-order", "reflex-order", "filler-order", "instance-order"]
 
-    @model_validator(mode="after")
-    def check_constraints(cls, values: "CustomServiceRequest"):
-        """Validate ServiceRequest constraints based on category."""
-        intent = values.intent
-        categories = values.category or []
+        intent = values.get("intent")
+        if not intent:
+            errors.append(
+                Issue(message="Constraint: ServiceRequest.intent is required", code="required", location=["intent"])
+            )
+        elif intent not in allowed_intents:
+            errors.append(
+                Issue(
+                    message=f"ServiceRequest.intent must be one of {', '.join(allowed_intents)}",
+                    code="invalid",
+                    location=["intent"],
+                )
+            )
 
-        # Collect category codes from CodeableConcept objects
-        codes = []
-        for cat in categories:
-            for coding in cat.coding or []:
-                codes.append(coding.code)
+        allowed_status = ["draft", "active", "on-hold", "revoked", "completed", "entered-in-error", "unknown"]
 
-        # Intent rules
-        if not codes:
-            if intent != "order":
-                raise ValueError("IHE-RO constraint: intent must be 'order' when no category is given")
+        status = values.get("status")
+        if not status:
+            errors.append(
+                Issue(message="Constraint: ServiceRequest.status is required", code="required", location=["status"])
+            )
+        elif status not in allowed_status:
+            errors.append(
+                Issue(
+                    message=f"ServiceRequest.status must be one of {', '.join(allowed_status)}",
+                    code="invalid",
+                    location=["status"],
+                )
+            )
+
+        subject = values.get("subject")
+        if not subject:
+            errors.append(
+                Issue(message="Constraint: ServiceRequest.subject is required", code="required", location=["subject"])
+            )
         else:
-            if "course-prescription" in codes and intent != "original-order":
-                raise ValueError("CodeX constraint: course-prescription requires intent='original-order'")
-            if "course-plan" in codes and intent != "plan":
-                raise ValueError("CodeX constraint: course-plan requires intent='plan'")
+            # Case 1: dict (mode="before")
+            if isinstance(subject, dict):
+                ref = subject.get("reference")
 
-        # Common constraints
-        if not values.subject or not str(values.subject.reference).startswith("Patient/"):
-            raise ValueError("Constraint: ServiceRequest.subject must reference a Patient")
+            # Case 2: FHIR Reference object (assignment validation)
+            else:
+                ref = getattr(subject, "reference", None)
 
-        if not values.code or not values.code.concept or not values.code.concept.coding:
-            raise ValueError("Constraint: ServiceRequest.code.concept.coding is required")
+            if not ref or not ref.startswith("Patient/"):
+                errors.append(
+                    Issue(
+                        message="Constraint: ServiceRequest.subject must reference a Patient",
+                        code="invalid",
+                        location=["subject"],
+                    )
+                )
+
+        # code (R5 dict-based)
+        code = values.get("code")
+        if not code:
+            errors.append(
+                Issue(message="Constraint: ServiceRequest.code is required", code="required", location=["code"])
+            )
+        else:
+            # Case 1: dict (mode="before")
+            if isinstance(code, dict):
+                concept = code.get("concept")
+                coding_list = concept.get("coding") if concept else None
+
+            # Case 2: FHIR CodeableConcept object
+            else:
+                concept = getattr(code, "concept", None)
+                coding_list = getattr(concept, "coding", None) if concept else None
+
+            if not coding_list or len(coding_list) == 0:
+                errors.append(
+                    Issue(
+                        message="Constraint: ServiceRequest.code.coding is required", code="required", location=["code"]
+                    )
+                )
+        if errors:
+            raise ValidationException(errors)
 
         return values

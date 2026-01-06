@@ -1,59 +1,44 @@
 """ServiceRequest service layer for CRUD operations."""
 
 import uuid
-from fastapi.responses import JSONResponse
-from fhir.resources.servicerequest import ServiceRequest
+from src.rorepo.helpers import fhir_utils
+from src.rorepo.models.service_request_model import CustomServiceRequest
 from src.rorepo.storage.service_request_store import (
     get_service_request_by_id,
     save_service_request,
     update_service_request,
     delete_service_request,
 )
-from src.rorepo.helpers.fhir_utils import operation_outcome
+from src.rorepo.storage.tables import PatientTable
 
 
-async def create_service_request_logic(resource: ServiceRequest):
+async def create_service_request_logic(service: CustomServiceRequest):
     """Create a new ServiceRequest."""
+    # service = validator_service(resource)
     id_ = str(uuid.uuid4())
-    existing = await get_service_request_by_id(id_)
-    if existing:
-        return JSONResponse(status_code=409, content=operation_outcome("ServiceRequest already exists", "duplicate"))
-
-    resource.id = id_
-    await save_service_request(id_, resource)
-    return resource
-
-
-async def update_service_request_logic(id_: str, resource: ServiceRequest):
-    """Update an existing ServiceRequest."""
-    existing = await get_service_request_by_id(id_)
+    service.id = id_
+    ref = service.subject.reference
+    patient_id = ref.split("/")[1]
+    existing = await PatientTable.objects().get(PatientTable.id == patient_id)
     if not existing:
-        return JSONResponse(status_code=404, content=operation_outcome("ServiceRequest not found", "not-found"))
+        raise fhir_utils.ValidationException(
+            [fhir_utils.Issue("Referenced Patient does not exist", code="not-found", location=["subject"])]
+        )
 
-    await update_service_request(id_, resource)
-    resource.id = id_
-    return resource
+    return await save_service_request(id_, service)
+
+
+async def update_service_request_logic(id_: str, resource: CustomServiceRequest):
+    """Update an existing ServiceRequest."""
+    service = await update_service_request(id_, resource)
+    return service
 
 
 async def read_service_request_logic(id_: str):
     """Read a ServiceRequest by ID."""
-    existing = await get_service_request_by_id(id_)
-    if not existing:
-        return JSONResponse(status_code=404, content=operation_outcome("ServiceRequest not found", "not-found"))
-
-    payload = existing.data
-    return (
-        ServiceRequest.model_validate_json(payload)
-        if isinstance(payload, str)
-        else ServiceRequest.model_validate(payload)
-    )
+    return await get_service_request_by_id(id_)
 
 
 async def delete_service_request_logic(id_: str):
     """Delete a ServiceRequest by ID."""
-    row = await get_service_request_by_id(id_)
-    if not row:
-        return JSONResponse(status_code=404, content=operation_outcome("ServiceRequest not found", "not-found"))
-
-    await delete_service_request(id_)
-    return {"deleted": id_}
+    return await delete_service_request(id_)

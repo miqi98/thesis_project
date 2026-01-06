@@ -10,4 +10,3 @@ APP_REGISTRY = AppRegistry(
         "src.rorepo.core.piccolo_app",
     ]
 )
-

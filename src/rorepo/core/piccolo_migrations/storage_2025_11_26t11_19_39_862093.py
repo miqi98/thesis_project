@@ -15,9 +15,7 @@ DESCRIPTION = "True"
 
 async def forwards():
     """Apply the migration to create tables."""
-    manager = MigrationManager(
-        migration_id=ID, app_name="storage", description=DESCRIPTION
-    )
+    manager = MigrationManager(migration_id=ID, app_name="storage", description=DESCRIPTION)
 
     manager.add_table(
         class_name="PatientTable",

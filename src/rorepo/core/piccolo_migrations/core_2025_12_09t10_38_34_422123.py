@@ -10,9 +10,7 @@ DESCRIPTION = ""
 
 async def forwards():
     """Apply the migration to drop columns."""
-    manager = MigrationManager(
-        migration_id=ID, app_name="core", description=DESCRIPTION
-    )
+    manager = MigrationManager(migration_id=ID, app_name="core", description=DESCRIPTION)
 
     manager.drop_column(
         table_class_name="ServiceRequestTable",
