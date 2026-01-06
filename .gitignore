@@ -67,3 +67,13 @@ src/rorepo/database
 src/rorepo/storage/piccolo_migrations/*
 src/rorepo/core/piccolo_migrations/*.py
 SMRTup\testbase_env
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv
+venv/
+ENV/
+env/
