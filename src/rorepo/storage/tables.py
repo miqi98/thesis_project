@@ -1,0 +1,38 @@
+"""Database table definitions for the application."""
+
+from piccolo.table import Table
+from piccolo.columns import Varchar, JSON, UUID
+
+
+class PatientTable(Table):
+    """Stores Patient resources with FHIR-compliant structure."""
+
+    id = UUID(primary_key=True)  # FHIR resource ID
+    # Optional: indexed fields for queries
+    family_name = Varchar(length=100, index=True, null=True)
+    given_name = Varchar(length=100, index=True, null=True)
+    birth_date = Varchar(length=20, index=True, null=True)
+
+    data = JSON()  # Full Patient resource as JSON
+
+
+class ServiceRequestTable(Table):
+    """Stores ServiceRequest resources with FHIR-compliant structure."""
+
+    id = UUID(primary_key=True)  # FHIR resource ID
+    code = Varchar(length=100, index=True, null=True)  # optional searchable field
+    status = Varchar(length=50, index=True, null=True)  # optional searchable field
+    patient_ref = Varchar(null=True)
+    data = JSON()  # Full ServiceRequest resource as JSON
+
+
+class AppointmentTable(Table):
+    """Stores Appointment resources with FHIR-compliant structure."""
+
+    id = UUID(primary_key=True)  # FHIR resource ID
+    status = Varchar(length=50, index=True, null=True)  # booked, arrived, fulfilled, cancelled
+    start = Varchar(length=30, index=True, null=True)  # start datetime (ISO string)
+    end = Varchar(length=30, index=True, null=True)  # end datetime (ISO string)
+    patient_ref = Varchar(length=100, index=True, null=True)  # reference to Patient resource
+
+    data = JSON()  # Full Appointment resource as JSON
