@@ -1,9 +1,9 @@
 """Module for storing and managing appointment data in the database."""
 
 import json
-from src.rorepo.storage.tables import AppointmentTable
-from src.rorepo.models.Appointment_model import CustomAppointment
-from src.rorepo.helpers import fhir_utils
+from rorepo.storage.tables import AppointmentTable
+from rorepo.models.Appointment_model import CustomAppointment
+from rorepo.helpers import fhir_utils
 
 
 async def save_appointment(id_: str, resource: CustomAppointment):

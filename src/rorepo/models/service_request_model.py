@@ -6,7 +6,10 @@ from src.rorepo.helpers.fhir_utils import Issue, ValidationException
 
 
 class CustomServiceRequest(ServiceRequest):
-    """ServiceRequest profile with IHE-RO constraints."""
+    """ServiceRequest profile with IHE-RO constraints. Not Codex profile but is more of of a general.
+
+    On this class i can add more contrain to make it a profile.
+    """
 
     @model_validator(mode="before")
     def check_constraints(cls, values):

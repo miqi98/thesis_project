@@ -2,7 +2,7 @@
 
 from fhir.resources.appointment import Appointment as FhirAppointment
 from pydantic import model_validator
-from src.rorepo.helpers.fhir_utils import Issue, ValidationException
+from rorepo.helpers.fhir_utils import Issue, ValidationException
 
 
 # Custom subclass of FHIR Appointment
@@ -35,7 +35,23 @@ class CustomAppointment(FhirAppointment):
                 Issue(message="Appointment.participent  is required", code="required", location=["participant"])
             )
         else:  # Must include a Patient participant
-            patient_present = any(p.get("actor", {}).get("reference", "").startswith("Patient/") for p in participant)
+            patient_present = False
+            for p in participant:
+                # Handle both dict (initial parsing) and Pydantic model (assignment validation)
+                if isinstance(p, dict):
+                    actor = p.get("actor", {})
+                    reference = (
+                        actor.get("reference", "") if isinstance(actor, dict) else getattr(actor, "reference", "")
+                    )
+                else:
+                    # Pydantic model object
+                    actor = getattr(p, "actor", None)
+                    reference = getattr(actor, "reference", "") if actor else ""
+
+                if reference and reference.startswith("Patient/"):
+                    patient_present = True
+                    break
+
             if not patient_present:
                 errors.append(
                     Issue(

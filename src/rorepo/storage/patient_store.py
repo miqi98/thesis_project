@@ -2,9 +2,9 @@
 
 import json
 
-from src.rorepo.storage.tables import PatientTable
-from src.rorepo.models.patient_model import CustomPatient
-from src.rorepo.helpers import fhir_utils
+from rorepo.storage.tables import PatientTable
+from rorepo.models.patient_model import CustomPatient
+from rorepo.helpers import fhir_utils
 
 
 # Save new patient
