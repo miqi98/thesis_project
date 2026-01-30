@@ -2,17 +2,20 @@
 
 from pydantic import model_validator
 from fhir.resources.servicerequest import ServiceRequest
-from src.rorepo.helpers.fhir_utils import Issue, ValidationException
+from rorepo.helpers.fhir_utils import Issue, ValidationException
 
 
 class CustomServiceRequest(ServiceRequest):
-    """ServiceRequest profile with IHE-RO constraints."""
+    """ServiceRequest profile with IHE-RO constraints. Not Codex profile but is more of of a general.
+
+    On this class i can add more contrain to make it a profile.
+    """
 
     @model_validator(mode="before")
     def check_constraints(cls, values):
         """Adding contrains."""
         errors = []
-        allowed_intents = ["order", "original-order", "reflex-order", "filler-order", "instance-order"]
+        allowed_intents = ["order", "plan", "original-order", "reflex-order", "filler-order", "instance-order"]
 
         intent = values.get("intent")
         if not intent:
@@ -27,6 +30,13 @@ class CustomServiceRequest(ServiceRequest):
                     location=["intent"],
                 )
             )
+        intent = values.get("intent")
+
+        # If intent is 'plan', delegate validation to RadiotherapyTreatmentPlan
+        if intent == "plan":
+            from rorepo.models.radiotherapy_treatment_plan_model import RadiotherapyTreatmentPlan
+
+            return RadiotherapyTreatmentPlan.check_codex_constraints(values)
 
         allowed_status = ["draft", "active", "on-hold", "revoked", "completed", "entered-in-error", "unknown"]
 

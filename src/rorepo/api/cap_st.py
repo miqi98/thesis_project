@@ -1,7 +1,7 @@
 """Define the capability statement endpoint."""
 
 from fastapi import APIRouter
-from src.rorepo.helpers import cap_statement
+from rorepo.helpers import cap_statement
 
 
 router = APIRouter()

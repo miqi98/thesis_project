@@ -1,8 +1,8 @@
 """Appointment API endpoints for managing FHIR Appointment resources."""
 
 from fastapi import APIRouter
-from src.rorepo.service import AppointmentService
-from src.rorepo.models.Appointment_model import CustomAppointment
+from rorepo.service import AppointmentService
+from rorepo.models.Appointment_model import CustomAppointment
 
 router = APIRouter()
 

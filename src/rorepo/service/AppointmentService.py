@@ -4,10 +4,10 @@ Includes OperationOutcome generation and validation error handling.
 """
 
 import uuid
-from src.rorepo.models.Appointment_model import CustomAppointment
-from src.rorepo.storage import appointment_store
-from src.rorepo.storage.tables import PatientTable
-from src.rorepo.helpers import fhir_utils
+from rorepo.models.Appointment_model import CustomAppointment
+from rorepo.storage import appointment_store
+from rorepo.storage.tables import PatientTable
+from rorepo.helpers import fhir_utils
 
 
 async def create_appointment(resource: CustomAppointment):

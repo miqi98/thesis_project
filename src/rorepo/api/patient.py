@@ -2,9 +2,9 @@
 
 from fastapi import APIRouter
 
-from src.rorepo.models.patient_model import CustomPatient
-from src.rorepo.storage import patient_store
-from src.rorepo.service import patient_service
+from rorepo.models.patient_model import CustomPatient
+from rorepo.storage import patient_store
+from rorepo.service import patient_service
 
 
 router = APIRouter()
