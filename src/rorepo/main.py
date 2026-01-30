@@ -21,14 +21,16 @@ app = FastAPI(title="SMRTup FHIR Simulation")
 # Register the global handler here
 @app.exception_handler(ValidationException)
 async def validation_exception_handler(request: Request, exc: ValidationException):
+    """Just to handle the global errors."""
     return JSONResponse(status_code=exc.status_code, content=exc.to_operation_outcome())
 
 
 # Include routers
 app.include_router(patient.router, prefix="/Patient", tags=["Patient"])
 app.include_router(service_request.router, prefix="/ServiceRequest", tags=["ServiceRequest"])
-app.include_router(appointment.router, prefix="/Appointment", tags=["FHIR"])
-app.include_router(cap_st.router, tags=["Appointment"])
+app.include_router(service_request.router, prefix="/Radiotherapytreatmentplan", tags=["Radiotherapytreatmentplan"])
+app.include_router(appointment.router, prefix="/Appointment", tags=["Appointment"])
+app.include_router(cap_st.router, tags=["FHIR"])
 """app.include_router(
     radiotherapy_course_prescription.router,
     prefix="/RadiotherapyCoursePrescription",
