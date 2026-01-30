@@ -1,4 +1,4 @@
-"""Creation of Treatment plan base on our custom servicerequest."""
+"""Creation of Treatment plan based on our custom ServiceRequest."""
 
 from rorepo.models.service_request_model import CustomServiceRequest
 from rorepo.helpers.fhir_utils import Issue, ValidationException
@@ -16,11 +16,44 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
         """Validate CodeX-specific constraints for RadiotherapyTreatmentPlan."""
         errors = []
 
+        # ---------------------------------------------------------------------
+        # Helper functions (dict + FHIR object safe)
+        # ---------------------------------------------------------------------
+        def get_field(obj, field, default=None):
+            if obj is None:
+                return default
+            if isinstance(obj, dict):
+                return obj.get(field, default)
+            return getattr(obj, field, default)
+
+        def get_list(obj, field):
+            val = get_field(obj, field, [])
+            return val or []
+
+        def get_url(ext):
+            return get_field(ext, "url")
+
+        # ---------------------------------------------------------------------
+        # 0. intent must be 'plan'
+        # ---------------------------------------------------------------------
+        intent = values.get("intent")
+        if intent != "plan":
+            errors.append(
+                Issue(
+                    message="CodeX constraint: intent must be 'plan' for RadiotherapyTreatmentPlan",
+                    code="invalid",
+                    location=["intent"],
+                )
+            )
+
+        # ---------------------------------------------------------------------
         # 1. meta.profile must include CodeX Treatment Plan profile
+        # ---------------------------------------------------------------------
         CODEX_TP_PROFILE = (
             "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
         )
-        profiles = values.get("meta", {}).get("profile", [])
+        meta = values.get("meta")
+        profiles = get_field(meta, "profile", []) or []
         if CODEX_TP_PROFILE not in profiles:
             errors.append(
                 Issue(
@@ -30,11 +63,9 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                 )
             )
 
-        # 2. intent must be 'plan'
-        if values.get("intent") != "plan":
-            errors.append(Issue(message="CodeX constraint: intent must be 'plan'", code="invalid", location=["intent"]))
-
-        # 3. status must be one of CodeX allowed values
+        # ---------------------------------------------------------------------
+        # 2. status must be one of CodeX allowed values
+        # ---------------------------------------------------------------------
         allowed_status = {"draft", "active", "completed", "revoked", "on-hold"}
         status = values.get("status")
         if status and status not in allowed_status:
@@ -46,20 +77,23 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                 )
             )
 
-        # 4. category must include SNOMED 1255724003 'treatment plan'
-        categories = values.get("category", [])
+        # ---------------------------------------------------------------------
+        # 3. category must include SNOMED 1255724003 'treatment plan'
+        # ---------------------------------------------------------------------
+        categories = values.get("category", []) or []
         has_valid_category = False
         for cat in categories:
-            for coding in cat.get("coding", []):
-                if (
-                    coding.get("system") == "http://snomed.info/sct"
-                    and coding.get("code") == "1255724003"
-                    and coding.get("display") == "treatment plan"
-                ):
+            codings = get_list(cat, "coding")
+            for coding in codings:
+                system = get_field(coding, "system")
+                code_val = get_field(coding, "code")
+                display = get_field(coding, "display")
+                if system == "http://snomed.info/sct" and code_val == "1255724003" and display == "treatment plan":
                     has_valid_category = True
                     break
             if has_valid_category:
                 break
+
         if not has_valid_category:
             errors.append(
                 Issue(
@@ -69,10 +103,18 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                 )
             )
 
-        # 5. code must have system/code/display in each coding
-        code = values.get("code", {}).get("concept", {})
-        for idx, coding in enumerate(code.get("coding", [])):
-            if not coding.get("system"):
+        # ---------------------------------------------------------------------
+        # 4. code.concept.coding must have system/code/display
+        # ---------------------------------------------------------------------
+        code_obj = values.get("code")
+        concept = get_field(code_obj, "concept", {}) or {}
+        codings = get_list(concept, "coding")
+        for idx, coding in enumerate(codings):
+            system = get_field(coding, "system")
+            code_val = get_field(coding, "code")
+            display = get_field(coding, "display")
+
+            if not system:
                 errors.append(
                     Issue(
                         message="CodeX constraint: code.concept.coding.system is required",
@@ -80,7 +122,7 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                         location=["code", "concept", "coding", idx, "system"],
                     )
                 )
-            if not coding.get("code"):
+            if not code_val:
                 errors.append(
                     Issue(
                         message="CodeX constraint: code.concept.coding.code is required",
@@ -88,7 +130,7 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                         location=["code", "concept", "coding", idx, "code"],
                     )
                 )
-            if not coding.get("display"):
+            if not display:
                 errors.append(
                     Issue(
                         message="CodeX constraint: code.concept.coding.display is required",
@@ -97,14 +139,17 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                     )
                 )
 
-        # 6. identifier slices: displayName and official
-        identifiers = values.get("identifier", [])
+        # ---------------------------------------------------------------------
+        # 5. identifier slices: displayName (usual) and official
+        # ---------------------------------------------------------------------
+        identifiers = values.get("identifier", []) or []
         has_display_name = False
         has_official = False
+
         for idx, ident in enumerate(identifiers):
-            use = ident.get("use")
-            system = ident.get("system")
-            value = ident.get("value")
+            use = get_field(ident, "use")
+            system = get_field(ident, "system")
+            value = get_field(ident, "value")
 
             if use == "usual":
                 has_display_name = True
@@ -162,12 +207,18 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                 )
             )
 
-        # 7. modality extension
+        # ---------------------------------------------------------------------
+        # 6. extensions: modality + fractions-planned
+        # ---------------------------------------------------------------------
+        extensions = values.get("extension", []) or []
+
+        # 6a. modality extension
         MODALITY_URL = (
             "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality"
         )
-        extensions = values.get("extension", [])
-        modality_ext = next((e for e in extensions if e.get("url") == MODALITY_URL), None)
+
+        modality_ext = next((e for e in extensions if get_url(e) == MODALITY_URL), None)
+
         if not modality_ext:
             errors.append(
                 Issue(
@@ -177,9 +228,14 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                 )
             )
         else:
-            cc = modality_ext.get("valueCodeableConcept", {})
-            for idx, coding in enumerate(cc.get("coding", [])):
-                if not coding.get("system"):
+            cc = get_field(modality_ext, "valueCodeableConcept", {}) or {}
+            codings = get_list(cc, "coding")
+            for idx, coding in enumerate(codings):
+                system = get_field(coding, "system")
+                code_val = get_field(coding, "code")
+                display = get_field(coding, "display")
+
+                if not system:
                     errors.append(
                         Issue(
                             message="Modality coding.system is required",
@@ -187,7 +243,7 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                             location=["extension", "modality", "coding", idx, "system"],
                         )
                     )
-                if not coding.get("code"):
+                if not code_val:
                     errors.append(
                         Issue(
                             message="Modality coding.code is required",
@@ -195,7 +251,7 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                             location=["extension", "modality", "coding", idx, "code"],
                         )
                     )
-                if not coding.get("display"):
+                if not display:
                     errors.append(
                         Issue(
                             message="Modality coding.display is required",
@@ -204,12 +260,15 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                         )
                     )
 
-        # 8. fractions-planned extension
+        # 6b. fractions-planned extension
         FRACTIONS_URL = (
             "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-fractions-planned"
         )
-        fractions_ext = next((e for e in extensions if e.get("url") == FRACTIONS_URL), None)
-        if not fractions_ext or fractions_ext.get("valuePositiveInt", 0) <= 0:
+
+        fractions_ext = next((e for e in extensions if get_url(e) == FRACTIONS_URL), None)
+        value_pi = get_field(fractions_ext, "valuePositiveInt")
+
+        if not value_pi or value_pi <= 0:
             errors.append(
                 Issue(
                     message="CodeX constraint: radiotherapy-fractions-planned must be a positive integer",
@@ -218,14 +277,18 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                 )
             )
 
-        # 9. basedOn must reference CoursePrescription
-        based_on = values.get("basedOn", [])
+        # ---------------------------------------------------------------------
+        # 7. basedOn must reference a ServiceRequest (CoursePrescription)
+        # ---------------------------------------------------------------------
+        based_on = values.get("basedOn", []) or []
         has_valid_based_on = False
+
         for ref in based_on:
-            ref_str = ref.get("reference", "")
-            if ref_str.startswith("ServiceRequest/"):
+            ref_str = get_field(ref, "reference", "")
+            if isinstance(ref_str, str) and ref_str.startswith("ServiceRequest/"):
                 has_valid_based_on = True
                 break
+
         if not has_valid_based_on:
             errors.append(
                 Issue(
@@ -235,10 +298,13 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                 )
             )
 
-        # 10. replaces must reference a ServiceRequest
-        for ref in values.get("replaces", []):
-            ref_str = ref.get("reference", "")
-            if not ref_str.startswith("ServiceRequest/"):
+        # ---------------------------------------------------------------------
+        # 8. replaces must reference a ServiceRequest
+        # ---------------------------------------------------------------------
+        replaces = values.get("replaces", []) or []
+        for ref in replaces:
+            ref_str = get_field(ref, "reference", "")
+            if not (isinstance(ref_str, str) and ref_str.startswith("ServiceRequest/")):
                 errors.append(
                     Issue(
                         message="CodeX constraint: replaces must reference a ServiceRequest",
@@ -247,6 +313,9 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
                     )
                 )
 
+        # ---------------------------------------------------------------------
+        # Final error raise
+        # ---------------------------------------------------------------------
         if errors:
             raise ValidationException(errors)
 
