@@ -4,16 +4,27 @@
 class Issue:
     """create a class to handle the message error from the validator."""
 
-    def __init__(self, message: str, code: str = "invalid", location: list[str] | None = None):
+    def __init__(
+        self,
+        message: str | None = None,
+        code: str = "invalid",
+        location: list[str] | None = None,
+        severity: str = "error",
+        diagnostics: str | None = None,
+        expression: list[str] | None = None,
+    ):
         """Create the class so that i can stuck more easily the issue and  manipulate them."""
-        self.message = message
+        self.message = message or diagnostics
         self.code = code
-        self.location = location or []
+        self.location = location or expression or []
+        self.severity = severity
+        self.diagnostics = diagnostics
+        self.expression = expression
 
     def to_dict(self):
         """Parse the the message error into a right dict format."""
         return {
-            "message": self.message,
+            "message": self.message or "",
             "code": self.code,
             "location": self.location,
         }

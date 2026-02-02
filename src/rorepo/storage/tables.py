@@ -36,3 +36,16 @@ class AppointmentTable(Table):
     patient_ref = Varchar(length=100, index=True, null=True)  # reference to Patient resource
 
     data = JSON()  # Full Appointment resource as JSON
+
+
+class RadiotherapyTreatmentSessionTable(Table):
+    """Stores RadiotherapyTreatmentSession resources with FHIR-compliant structure."""
+
+    id = UUID(primary_key=True)  # FHIR resource ID
+    status = Varchar(length=50, index=True, null=True)  # planned, arrived, in-progress, finished, cancelled
+    start = Varchar(length=30, index=True, null=True)  # period.start datetime (ISO string)
+    end = Varchar(length=30, index=True, null=True)  # period.end datetime (ISO string)
+    patient_ref = Varchar(length=100, index=True, null=True)  # reference to Patient resource
+    location_ref = Varchar(length=100, index=True, null=True)  # reference to Location resource
+
+    data = JSON()  # Full RadiotherapyTreatmentSession resource as JSON

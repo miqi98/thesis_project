@@ -1,8 +1,8 @@
 """API endpoints for Radiotherapy Course Prescription."""
 
 from fastapi import APIRouter
-from src.rorepo.models.radiotherapy_course_prescription_model import RadiotherapyCoursePrescription
-from src.rorepo.service.radiotherapy_course_prescription_service import (
+from rorepo.intressants.radiotherapy_course_prescription_model import RadiotherapyCoursePrescription
+from rorepo.intressants.radiotherapy_course_prescription_service import (
     create_course_prescription_logic,
     update_course_prescription_logic,
     read_course_prescription_logic,

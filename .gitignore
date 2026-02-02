@@ -66,7 +66,7 @@ src/rorepo/database
 # Ignore Piccolo migrations
 src/rorepo/storage/piccolo_migrations/*
 src/rorepo/core/piccolo_migrations/*.py
-src\rorepo\intressants
+src/rorepo/intressants
 testbase_env
 
 __pycache__/
