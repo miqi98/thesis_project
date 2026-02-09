@@ -1,8 +1,8 @@
 """Patient service layer for CRUD operations."""
 
 import uuid
-from src.rorepo.models.patient_model import CustomPatient
-from src.rorepo.storage import patient_store
+from rorepo.models.patient_model import CustomPatient
+from rorepo.storage import patient_store
 
 
 async def create_patient(resource: CustomPatient):

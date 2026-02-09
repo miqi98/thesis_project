@@ -1,15 +1,15 @@
 """ServiceRequest service layer for CRUD operations."""
 
 import uuid
-from src.rorepo.helpers import fhir_utils
-from src.rorepo.models.service_request_model import CustomServiceRequest
-from src.rorepo.storage.service_request_store import (
+from rorepo.helpers import fhir_utils
+from rorepo.models.service_request_model import CustomServiceRequest
+from rorepo.storage.service_request_store import (
     get_service_request_by_id,
     save_service_request,
     update_service_request,
     delete_service_request,
 )
-from src.rorepo.storage.tables import PatientTable
+from rorepo.storage.tables import PatientTable
 
 
 async def create_service_request_logic(service: CustomServiceRequest):

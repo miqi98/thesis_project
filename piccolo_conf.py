@@ -7,6 +7,6 @@ DB = SQLiteEngine(path="src/rorepo/database/rorepo.sqlite")
 
 APP_REGISTRY = AppRegistry(
     apps=[
-        "src.rorepo.core.piccolo_app",
+        "src.rorepo.storage.piccolo_app",
     ]
 )

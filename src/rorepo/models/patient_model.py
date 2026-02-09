@@ -2,7 +2,7 @@
 
 from fhir.resources.patient import Patient as FhirPatient
 from pydantic import model_validator
-from src.rorepo.helpers.fhir_utils import Issue, ValidationException
+from rorepo.helpers.fhir_utils import Issue, ValidationException
 from datetime import datetime, date
 
 

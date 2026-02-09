@@ -1,8 +1,8 @@
 """ServiceRequest storage layer for database operations."""
 
-from src.rorepo.storage.tables import ServiceRequestTable
-from src.rorepo.models.service_request_model import CustomServiceRequest
-from src.rorepo.helpers import fhir_utils
+from rorepo.storage.tables import ServiceRequestTable
+from rorepo.models.service_request_model import CustomServiceRequest
+from rorepo.helpers import fhir_utils
 import json
 
 
@@ -38,7 +38,7 @@ async def save_service_request(id_: str, resource: CustomServiceRequest):
     ).save()
 
     # FHIR: POST must return 201 Created
-    return resource, 201
+    return resource
 
 
 async def update_service_request(id_: str, resource: CustomServiceRequest):
@@ -63,7 +63,7 @@ async def update_service_request(id_: str, resource: CustomServiceRequest):
     )
 
     # FHIR: PUT returns 200 OK
-    return resource, 200
+    return resource
 
 
 async def delete_service_request(id_: str):
@@ -78,4 +78,4 @@ async def delete_service_request(id_: str):
     await ServiceRequestTable.delete().where(ServiceRequestTable.id == id_).run()
 
     # FHIR: DELETE must return 204 No Content (no body)
-    return None, 204
+    return None

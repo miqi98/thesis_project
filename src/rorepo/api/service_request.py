@@ -1,8 +1,8 @@
 """API endpoints for ServiceRequest."""
 
 from fastapi import APIRouter
-from src.rorepo.service import service_request_service
-from src.rorepo.models.service_request_model import CustomServiceRequest
+from rorepo.service import service_request_service
+from rorepo.models.service_request_model import CustomServiceRequest
 
 router = APIRouter()
 
