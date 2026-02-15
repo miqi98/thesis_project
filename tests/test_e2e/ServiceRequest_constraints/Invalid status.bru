@@ -1,0 +1,37 @@
+meta {
+  name: Invalid status
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://127.0.0.1:8000/ServiceRequest
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "ServiceRequest",
+    "status": "invalid-status",
+    "intent": "plan",
+    "subject": {
+      "reference": "Patient/example-patient-001"
+    },
+    "code": {
+      "concept": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1255724003",
+            "display": "Radiotherapy treatment plan"
+          }
+        ]
+      }
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+}

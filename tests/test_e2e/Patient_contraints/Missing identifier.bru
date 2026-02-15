@@ -1,0 +1,31 @@
+meta {
+  name: create patient
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://127.0.0.1:8000/Patient
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Patient",
+    "name": [
+      {
+        "family": "Doe",
+        "given": [
+          "John"
+        ]
+      }
+    ],
+    "birthDate": "1990-05-20",
+    "gender": "male"
+  }
+}
+
+settings {
+  encodeUrl: true
+}

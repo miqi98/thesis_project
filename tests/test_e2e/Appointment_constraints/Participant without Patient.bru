@@ -1,0 +1,32 @@
+meta {
+  name: Participant without Patient
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://127.0.0.1:8000/Appointment
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "status": "booked",
+    "participant": [
+      {
+        "actor": {
+          "reference": "Practitioner/example-practitioner-001"
+        },
+        "status": "accepted"
+      }
+    ],
+    "start": "2023-10-01T10:00:00Z",
+    "end": "2023-10-01T11:00:00Z"
+  }
+}
+
+settings {
+  encodeUrl: true
+}
