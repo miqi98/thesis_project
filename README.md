@@ -21,9 +21,11 @@ SMRTup is designed to provide a practical environment for experimenting with the
 
 ## ✨ Features
 
-- Support for mock services and interface simulation
-- Logging and traceability of test interactions
-- Lightweight and developer-friendly setup
+   - FastAPI based REST API
+   - Piccolo ORM with SQLite storage
+   - AUtomatic schema detection and migration generation
+   - Mock services for workflow simulation
+
 
 ---
 
@@ -46,13 +48,29 @@ SMRTup is designed to provide a practical environment for experimenting with the
    pip install .
    ```
 
-3. Run the testbed:
+3. Prepare the database:
 
    ```bash
-   python main.py
+   # Create the database directory (if it does not exist)
+   mkdir -p database
+
+   # Run Piccolo migrations
+   python run_migrations.py
    ```
 
-4. Customize configuration in `config/` to define your test scenarios.
+   This detects schema changes in `src/rorepo/storage/tables.py`, generates migration files in `src/rorepo/storage/piccolo_migrations`, and applies pending migrations to the SQLite database at `database/rorepo.sqlite`.
+
+4. To start the API
+
+   ```bash
+   uvicorn src.rorepo.main:app --reload
+   ```
+
+   The API will be available at http://127.0.0.1:8000
+
+   
+
+5. Customize configuration in `config/` to define your test scenarios.
 
 ---
 
