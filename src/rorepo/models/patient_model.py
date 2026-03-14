@@ -18,7 +18,7 @@ Limitations:
 
 from fhir.resources.patient import Patient as FhirPatient
 from pydantic import model_validator
-from rorepo.helpers.fhir_utils import Issue, ValidationException
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 from datetime import datetime, date
 
 
@@ -48,7 +48,7 @@ class USCorePatient(FhirPatient):
             dict: The validated values.
 
         Raises:
-            ValidationException: If any of the partial US Core constraints are violated.
+            ValidationError: If any of the partial US Core constraints are violated.
 
         """
         issues = []
@@ -74,8 +74,10 @@ class USCorePatient(FhirPatient):
             if not has_valid_identifier:
                 issues.append(
                     Issue(
-                        message="Patient must have at least one MRN identifier with system "
-                        "'http://hospital.org/mrn' and a value.",
+                        message=(
+                            "Patient must have at least one MRN identifier with system "
+                            "'http://hospital.org/mrn' and a value."
+                        ),
                         code="invalid",
                         location=["identifier"],
                     )
@@ -160,7 +162,7 @@ class USCorePatient(FhirPatient):
                 )
 
         if issues:
-            raise ValidationException(issues)
+            raise_validation_error(issues, values)
 
         return values
 
