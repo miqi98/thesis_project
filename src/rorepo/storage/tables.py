@@ -49,3 +49,27 @@ class RadiotherapyTreatmentSessionTable(Table):
     location_ref = Varchar(length=100, index=True, null=True)  # reference to Location resource
 
     data = JSON()  # Full RadiotherapyTreatmentSession resource as JSON
+
+
+class RadiotherapyTreatedPlanTable(Table):
+    """Stores RadiotherapyTreatedPlan resources with FHIR-compliant structure."""
+
+    id = UUID(primary_key=True)  # FHIR resource ID
+    status = Varchar(length=50, index=True, null=True)  # completed, entered-in-error, etc.
+    code = Varchar(length=100, index=True, null=True)  # Treatment code
+    patient_ref = Varchar(length=100, index=True, null=True)  # reference to Patient resource
+    plan_ref = Varchar(length=100, index=True, null=True)  # reference to treatment plan
+
+    data = JSON()  # Full RadiotherapyTreatedPlan resource as JSON
+
+
+class RadiotherapyTreatmentPlanTable(Table):
+    """Stores RadiotherapyTreatmentPlan resources with FHIR-compliant structure."""
+
+    id = UUID(primary_key=True)  # FHIR resource ID
+    status = Varchar(length=50, index=True, null=True)  # active, completed, etc.
+    intent = Varchar(length=50, index=True, null=True)  # plan, order, etc.
+    patient_ref = Varchar(length=100, index=True, null=True)  # reference to Patient resource
+    course_prescription_ref = Varchar(length=100, index=True, null=True)  # reference to course prescription
+
+    data = JSON()  # Full RadiotherapyTreatmentPlan resource as JSON

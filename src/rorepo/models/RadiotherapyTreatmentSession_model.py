@@ -1,8 +1,8 @@
 """RadiotherapyTreatmentSession medel layer."""
 
-from pydantic import model_validator, ConfigDict
 from fhir.resources.encounter import Encounter
-from rorepo.helpers.fhir_utils import Issue, ValidationException
+from pydantic import ConfigDict, model_validator
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 class RadiotherapyTreatmentSession(Encounter):
@@ -176,6 +176,6 @@ class RadiotherapyTreatmentSession(Encounter):
         # Raise errors if any
         # ---------------------------------------------------------
         if errors:
-            raise ValidationException(issues=errors)
+            raise_validation_error(errors, values)
 
         return values

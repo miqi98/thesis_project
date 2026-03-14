@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Radiotherapy Workflow",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

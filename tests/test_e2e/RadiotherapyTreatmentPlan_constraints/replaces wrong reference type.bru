@@ -1,0 +1,59 @@
+meta {
+  name: replaces wrong reference type
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://127.0.0.1:8000/Radiotherapytreatmentplan
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "ServiceRequest",
+    "meta": {
+      "profile": [
+        "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
+      ]
+    },
+    "extension": [
+      {
+        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-modality",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "1156506007",
+              "display": "External beam radiation therapy using photons"
+            }
+          ]
+        }
+      }
+    ],
+    "status": "active",
+    "intent": "plan",
+    "category": [
+      {"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}
+    ],
+    "code": {
+      "concept": {
+        "coding": [
+          {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
+        ]
+      }
+    },
+    "subject": {"reference": "Patient/example-patient-001"},
+    "basedOn": [{"reference": "ServiceRequest/course-prescription-001"}],
+    "replaces": [
+      {
+        "reference": "Patient/wrong-reference"
+      }
+    ]
+  }
+}
+
+settings {
+  encodeUrl: true
+}

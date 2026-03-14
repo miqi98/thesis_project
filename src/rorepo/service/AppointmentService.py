@@ -7,7 +7,7 @@ import uuid
 from rorepo.models.Appointment_model import CustomAppointment
 from rorepo.storage import appointment_store
 from rorepo.storage.tables import PatientTable
-from rorepo.helpers import fhir_utils
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 async def create_appointment(resource: CustomAppointment):
@@ -18,8 +18,8 @@ async def create_appointment(resource: CustomAppointment):
     patient_id = ref.split("/")[1]
     existing = await PatientTable.objects().get(PatientTable.id == patient_id)
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue("Referenced Patient does not exist", code="not-found", location=["subject"])]
+        raise_validation_error(
+            [Issue("Referenced Patient does not exist", code="not-found", location=["subject"])], resource
         )
     await appointment_store.save_appointment(id_, resource)
     return resource

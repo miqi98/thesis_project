@@ -2,7 +2,7 @@
 
 from rorepo.storage.tables import ServiceRequestTable
 from rorepo.models.service_request_model import CustomServiceRequest
-from rorepo.helpers import fhir_utils
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 import json
 
 
@@ -11,9 +11,7 @@ async def get_service_request_by_id(id_: str):
     existing = await ServiceRequestTable.select().where(ServiceRequestTable.id == id_).first()
 
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue("ServiceRequest not found", code="not-found")], status_code=404
-        )
+        raise_validation_error([Issue("ServiceRequest not found", code="not-found")], id_)
 
     return json.loads(existing.data)
 
@@ -46,9 +44,7 @@ async def update_service_request(id_: str, resource: CustomServiceRequest):
     existing = await ServiceRequestTable.select().where(ServiceRequestTable.id == id_).first()
 
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue("ServiceRequest not found", code="not-found")], status_code=404
-        )
+        raise_validation_error([Issue("ServiceRequest not found", code="not-found")], id_)
 
     patient_ref = None
     if resource.subject and resource.subject.reference:
@@ -71,9 +67,7 @@ async def delete_service_request(id_: str):
     existing = await ServiceRequestTable.select().where(ServiceRequestTable.id == id_).first()
 
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue("ServiceRequest not found", code="not-found")], status_code=404
-        )
+        raise_validation_error([Issue("ServiceRequest not found", code="not-found")], id_)
 
     await ServiceRequestTable.delete().where(ServiceRequestTable.id == id_).run()
 

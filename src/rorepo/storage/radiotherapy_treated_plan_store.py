@@ -4,7 +4,7 @@ import json
 
 from rorepo.storage.tables import RadiotherapyTreatedPlanTable
 from rorepo.models.RadiotherapyTreatedPlan_model import RadiotherapyTreatedPlan
-from rorepo.helpers import fhir_utils
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 async def save_radiotherapy_treated_plan(id_: str, resource: RadiotherapyTreatedPlan):
@@ -32,9 +32,7 @@ async def update_radiotherapy_treated_plan(id_: str, resource: RadiotherapyTreat
     """Update an existing radiotherapy treated plan in the database."""
     existing = await RadiotherapyTreatedPlanTable.select().where(RadiotherapyTreatedPlanTable.id == id_).first()
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue("RadiotherapyTreatedPlan not found", code="not-found")], status_code=404
-        )
+        raise_validation_error([Issue("RadiotherapyTreatedPlan not found", code="not-found")], id_)
 
     resource.id = id_
     performed = resource.performedPeriod
@@ -65,9 +63,7 @@ async def delete_radiotherapy_treated_plan(id_: str):
     """Delete a radiotherapy treated plan from the database."""
     existing = await RadiotherapyTreatedPlanTable.select().where(RadiotherapyTreatedPlanTable.id == id_).first()
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue("RadiotherapyTreatedPlan not found", code="not-found")], status_code=404
-        )
+        raise_validation_error([Issue("RadiotherapyTreatedPlan not found", code="not-found")], id_)
 
     await RadiotherapyTreatedPlanTable.delete().where(RadiotherapyTreatedPlanTable.id == id_).run()
     return {"deleted": id_}
@@ -77,8 +73,6 @@ async def read_radiotherapy_treated_plan(id_: str):
     """Read a radiotherapy treated plan from the database by ID."""
     existing = await RadiotherapyTreatedPlanTable.objects().get(RadiotherapyTreatedPlanTable.id == id_)
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue(message="RadiotherapyTreatedPlan not found", code="not-found")], status_code=404
-        )
+        raise_validation_error([Issue(message="RadiotherapyTreatedPlan not found", code="not-found")], id_)
 
     return json.loads(existing.data)  # convert string → dict

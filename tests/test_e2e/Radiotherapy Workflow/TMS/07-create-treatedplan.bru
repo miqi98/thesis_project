@@ -1,0 +1,49 @@
+meta {
+  name: 07-create-treatedplan
+  type: http
+  seq: 7
+}
+
+post {
+  url: http://127.0.0.1:8000/RadiotherapyTreatedPlan
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "RadiotherapyTreatedPlan",
+    "id": "treatedplan-1",
+    "meta": {
+      "profile": [
+        "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treated-plan"
+      ]
+    },
+    "status": "completed",
+    "code": {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "77386006",
+          "display": "Radiation therapy"
+        }
+      ]
+    },
+    "subject": {
+      "reference": "Patient/example-patient"
+    },
+    "performedPeriod": {
+      "start": "2026-02-10T09:00:00Z",
+      "end": "2026-02-10T09:30:00Z"
+    },
+    "partOf": [
+      {
+        "reference": "Procedure/radiotherapy-plan-1"
+      }
+    ]
+  }
+}
+
+settings {
+  encodeUrl: true
+}

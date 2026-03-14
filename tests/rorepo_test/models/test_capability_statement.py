@@ -115,7 +115,7 @@ def test_capability_statement_serialization():
     cap_statement = build_capability_statement()
 
     # Should be able to convert to dict
-    cap_dict = cap_statement.dict()
+    cap_dict = cap_statement.model_dump()
 
     assert isinstance(cap_dict, dict)
     assert cap_dict["resourceType"] == "CapabilityStatement"
@@ -128,7 +128,7 @@ def test_capability_statement_json_serialization():
     cap_statement = build_capability_statement()
 
     # Should be able to convert to JSON string
-    cap_json = cap_statement.json()
+    cap_json = cap_statement.model_dump_json()
 
     assert isinstance(cap_json, str)
     assert "CapabilityStatement" in cap_json

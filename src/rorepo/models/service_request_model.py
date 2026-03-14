@@ -1,8 +1,8 @@
 """Creation of the custom service request."""
 
-from pydantic import model_validator
 from fhir.resources.servicerequest import ServiceRequest
-from rorepo.helpers.fhir_utils import Issue, ValidationException
+from pydantic import model_validator
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 class CustomServiceRequest(ServiceRequest):
@@ -101,6 +101,6 @@ class CustomServiceRequest(ServiceRequest):
                     )
                 )
         if errors:
-            raise ValidationException(errors)
+            raise_validation_error(errors, values)
 
         return values

@@ -1,8 +1,8 @@
 """Creation of Treatment plan based on our custom ServiceRequest."""
 
-from rorepo.models.service_request_model import CustomServiceRequest
-from rorepo.helpers.fhir_utils import Issue, ValidationException
 from pydantic import model_validator
+from rorepo.models.service_request_model import CustomServiceRequest
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 class RadiotherapyTreatmentPlan(CustomServiceRequest):
@@ -317,6 +317,6 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
         # Final error raise
         # ---------------------------------------------------------------------
         if errors:
-            raise ValidationException(errors)
+            raise_validation_error(errors, values)
 
         return values

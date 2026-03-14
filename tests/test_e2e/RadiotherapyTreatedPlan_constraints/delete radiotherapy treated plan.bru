@@ -1,0 +1,15 @@
+meta {
+  name: delete radiotherapy treated plan
+  type: http
+  seq: 1
+}
+
+delete {
+  url: http://127.0.0.1:8000/RadiotherapyTreatedPlan/example-id
+  body: inherit
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+}

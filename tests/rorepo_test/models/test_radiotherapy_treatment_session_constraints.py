@@ -1,8 +1,9 @@
 """Testing the constraints from codex using pytest for RadiotherapyTreatmentSession."""
 
+import copy
 import pytest
+from pydantic import ValidationError
 from rorepo.models.RadiotherapyTreatmentSession_model import RadiotherapyTreatmentSession
-from rorepo.helpers.fhir_utils import ValidationException
 
 
 """
@@ -10,37 +11,33 @@ Tests for radiotherapy treatment session constraints.
 """
 
 
-# -----------------------------
-# CLASS
-# -----------------------------
-def test_invalid_class():
-    """Test that class must be AMB or IMP."""
-    data = {
-        "resourceType": "Encounter",
-        "class": [
-            {
-                "coding": [
-                    {
-                        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-                        "code": "WRONG",  # Invalid class
-                    }
-                ]
-            }
-        ],
-        "status": "in-progress",
-        "type": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "108290001",
-                        "display": "Radiotherapy treatment planning",
-                    }
-                ]
-            }
-        ],
-        "serviceType": [
-            {
+BASE_SESSION = {
+    "resourceType": "Encounter",
+    "class": [
+        {
+            "coding": [
+                {
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                    "code": "AMB",
+                }
+            ]
+        }
+    ],
+    "status": "in-progress",
+    "type": [
+        {
+            "coding": [
+                {
+                    "system": "http://snomed.info/sct",
+                    "code": "108290001",
+                    "display": "Radiotherapy treatment planning",
+                }
+            ]
+        }
+    ],
+    "serviceType": [
+        {
+            "concept": {
                 "coding": [
                     {
                         "system": "http://snomed.info/sct",
@@ -49,16 +46,26 @@ def test_invalid_class():
                     }
                 ]
             }
-        ],
-        "subject": {"reference": "Patient/example-patient-001"},
-        "location": [{"location": {"reference": "Location/example-location"}}],
-    }
+        }
+    ],
+    "subject": {"reference": "Patient/example-patient-001"},
+    "location": [{"location": {"reference": "Location/example-location"}}],
+}
 
-    with pytest.raises(ValidationException) as exc:
+
+# -----------------------------
+# CLASS
+# -----------------------------
+def test_invalid_class():
+    """Test that class must be AMB or IMP."""
+    data = copy.deepcopy(BASE_SESSION)
+    data["class"][0]["coding"][0]["code"] = "WRONG"
+
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentSession(**data)
 
-    issues = exc.value.issues
-    assert any("class must be 'AMB' or 'IMP'" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("class must be 'AMB' or 'IMP'" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -66,50 +73,14 @@ def test_invalid_class():
 # -----------------------------
 def test_invalid_status():
     """Test that status must be in-progress or finished."""
-    data = {
-        "resourceType": "Encounter",
-        "class": [
-            {
-                "coding": [
-                    {
-                        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-                        "code": "AMB",
-                    }
-                ]
-            }
-        ],
-        "status": "planned",  # Invalid status
-        "type": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "108290001",
-                        "display": "Radiotherapy treatment planning",
-                    }
-                ]
-            }
-        ],
-        "serviceType": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "127787004",
-                        "display": "Radiotherapy procedure",
-                    }
-                ]
-            }
-        ],
-        "subject": {"reference": "Patient/example-patient-001"},
-        "location": [{"location": {"reference": "Location/example-location"}}],
-    }
+    data = copy.deepcopy(BASE_SESSION)
+    data["status"] = "planned"
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentSession(**data)
 
-    issues = exc.value.issues
-    assert any("status must be 'in-progress' or 'finished'" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("status must be 'in-progress' or 'finished'" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -117,50 +88,14 @@ def test_invalid_status():
 # -----------------------------
 def test_invalid_subject():
     """Test that subject must reference a Patient."""
-    data = {
-        "resourceType": "Encounter",
-        "class": [
-            {
-                "coding": [
-                    {
-                        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-                        "code": "AMB",
-                    }
-                ]
-            }
-        ],
-        "status": "in-progress",
-        "type": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "108290001",
-                        "display": "Radiotherapy treatment planning",
-                    }
-                ]
-            }
-        ],
-        "serviceType": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "127787004",
-                        "display": "Radiotherapy procedure",
-                    }
-                ]
-            }
-        ],
-        "subject": {"reference": "Practitioner/example-practitioner-001"},  # Not a Patient
-        "location": [{"location": {"reference": "Location/example-location"}}],
-    }
+    data = copy.deepcopy(BASE_SESSION)
+    data["subject"]["reference"] = "Practitioner/example-practitioner-001"
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentSession(**data)
 
-    issues = exc.value.issues
-    assert any("subject must reference a Patient" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("subject must reference a Patient" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -168,50 +103,14 @@ def test_invalid_subject():
 # -----------------------------
 def test_missing_type_code():
     """Test that type must include SNOMED code 108290001."""
-    data = {
-        "resourceType": "Encounter",
-        "class": [
-            {
-                "coding": [
-                    {
-                        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-                        "code": "AMB",
-                    }
-                ]
-            }
-        ],
-        "status": "in-progress",
-        "type": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "wrong-code",  # Missing correct code
-                        "display": "Wrong type",
-                    }
-                ]
-            }
-        ],
-        "serviceType": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "127787004",
-                        "display": "Radiotherapy procedure",
-                    }
-                ]
-            }
-        ],
-        "subject": {"reference": "Patient/example-patient-001"},
-        "location": [{"location": {"reference": "Location/example-location"}}],
-    }
+    data = copy.deepcopy(BASE_SESSION)
+    data["type"][0]["coding"][0]["code"] = "wrong-code"
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentSession(**data)
 
-    issues = exc.value.issues
-    assert any("type must include SNOMED code '108290001'" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("type must include SNOMED code '108290001'" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -219,49 +118,14 @@ def test_missing_type_code():
 # -----------------------------
 def test_missing_service_type_code():
     """Test that serviceType must include SNOMED code 127787004."""
-    data = {
-        "resourceType": "Encounter",
-        "class": [
-            {
-                "coding": [
-                    {
-                        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-                        "code": "AMB",
-                    }
-                ]
-            }
-        ],
-        "status": "in-progress",
-        "type": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "108290001",
-                        "display": "Radiotherapy treatment planning",
-                    }
-                ]
-            }
-        ],
-        "serviceType": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "wrong-code",  # Not the radiotherapy code
-                    }
-                ]
-            }
-        ],
-        "subject": {"reference": "Patient/example-patient-001"},
-        "location": [{"location": {"reference": "Location/example-location"}}],
-    }
+    data = copy.deepcopy(BASE_SESSION)
+    data["serviceType"][0]["concept"]["coding"][0]["code"] = "wrong-code"
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentSession(**data)
 
-    issues = exc.value.issues
-    assert any("serviceType must include SNOMED '127787004'" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("serviceType must include SNOMED '127787004'" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -269,29 +133,14 @@ def test_missing_service_type_code():
 # -----------------------------
 def test_missing_location():
     """Test for the presence of location."""
-    data = {
-        "resourceType": "Encounter",
-        "status": "planned",
-        "serviceType": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "1287742003",
-                        "display": "Radiotherapy (procedure)",
-                    }
-                ]
-            }
-        ],
-        "subject": {"reference": "Patient/example-patient-001"},
-        # Missing location
-    }
+    data = copy.deepcopy(BASE_SESSION)
+    del data["location"]
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentSession(**data)
 
-    issues = exc.value.issues
-    assert any("location is required" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("location is required" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -299,55 +148,14 @@ def test_missing_location():
 # -----------------------------
 def test_invalid_basedon_reference():
     """Test that basedOn must reference RadiotherapyPlannedPhase."""
-    data = {
-        "resourceType": "Encounter",
-        "class": [
-            {
-                "coding": [
-                    {
-                        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-                        "code": "AMB",
-                    }
-                ]
-            }
-        ],
-        "status": "in-progress",
-        "type": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "108290001",
-                        "display": "Radiotherapy treatment planning",
-                    }
-                ]
-            }
-        ],
-        "serviceType": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "127787004",
-                        "display": "Radiotherapy procedure",
-                    }
-                ]
-            }
-        ],
-        "subject": {"reference": "Patient/example-patient-001"},
-        "location": [{"location": {"reference": "Location/example-location"}}],
-        "basedOn": [
-            {
-                "reference": "ServiceRequest/wrong-reference"  # Not RadiotherapyPlannedPhase
-            }
-        ],
-    }
+    data = copy.deepcopy(BASE_SESSION)
+    data["basedOn"] = [{"reference": "ServiceRequest/wrong-reference"}]
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentSession(**data)
 
-    issues = exc.value.issues
-    assert any("basedOn must reference RadiotherapyPlannedPhase" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("basedOn must reference RadiotherapyPlannedPhase" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -355,46 +163,7 @@ def test_invalid_basedon_reference():
 # -----------------------------
 def test_valid_radiotherapy_treatment_session():
     """Test that a valid radiotherapy treatment session is accepted."""
-    data = {
-        "resourceType": "Encounter",
-        "class": [
-            {
-                "coding": [
-                    {
-                        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-                        "code": "AMB",
-                    }
-                ]
-            }
-        ],
-        "status": "in-progress",
-        "type": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "108290001",
-                        "display": "Radiotherapy treatment planning",
-                    }
-                ]
-            }
-        ],
-        "serviceType": [
-            {
-                "concept": {
-                    "coding": [
-                        {
-                            "system": "http://snomed.info/sct",
-                            "code": "127787004",
-                            "display": "Radiotherapy procedure",
-                        }
-                    ]
-                }
-            }
-        ],
-        "subject": {"reference": "Patient/example-patient-001"},
-        "location": [{"location": {"reference": "Location/example-location"}}],
-    }
+    data = copy.deepcopy(BASE_SESSION)
 
     # Should not raise any exception
     session = RadiotherapyTreatmentSession(**data)

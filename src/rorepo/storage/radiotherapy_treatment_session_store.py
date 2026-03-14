@@ -4,7 +4,7 @@ import json
 
 from rorepo.storage.tables import RadiotherapyTreatmentSessionTable
 from rorepo.models.RadiotherapyTreatmentSession_model import RadiotherapyTreatmentSession
-from rorepo.helpers import fhir_utils
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 async def save_radiotherapy_treatment_session(id_: str, resource: RadiotherapyTreatmentSession):
@@ -38,9 +38,7 @@ async def update_radiotherapy_treatment_session(id_: str, resource: Radiotherapy
         await RadiotherapyTreatmentSessionTable.select().where(RadiotherapyTreatmentSessionTable.id == id_).first()
     )
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue("RadiotherapyTreatmentSession not found", code="not-found")], status_code=404
-        )
+        raise_validation_error([Issue("RadiotherapyTreatmentSession not found", code="not-found")], id_)
 
     resource.id = id_
     period = resource.period
@@ -77,9 +75,7 @@ async def delete_radiotherapy_treatment_session(id_: str):
         await RadiotherapyTreatmentSessionTable.select().where(RadiotherapyTreatmentSessionTable.id == id_).first()
     )
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue("RadiotherapyTreatmentSession not found", code="not-found")], status_code=404
-        )
+        raise_validation_error([Issue("RadiotherapyTreatmentSession not found", code="not-found")], id_)
 
     await RadiotherapyTreatmentSessionTable.delete().where(RadiotherapyTreatmentSessionTable.id == id_).run()
     return {"deleted": id_}
@@ -89,8 +85,6 @@ async def read_radiotherapy_treatment_session(id_: str):
     """Read a radiotherapy treatment session from the database by ID."""
     existing = await RadiotherapyTreatmentSessionTable.objects().get(RadiotherapyTreatmentSessionTable.id == id_)
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue(message="RadiotherapyTreatmentSession not found", code="not-found")], status_code=404
-        )
+        raise_validation_error([Issue(message="RadiotherapyTreatmentSession not found", code="not-found")], id_)
 
     return json.loads(existing.data)  # convert string → dict

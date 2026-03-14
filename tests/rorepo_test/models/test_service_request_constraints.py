@@ -1,8 +1,18 @@
 """Testing the constraints for ServiceRequest model using pytest."""
 
+import copy
 import pytest
+from pydantic import ValidationError
 from rorepo.models.service_request_model import CustomServiceRequest
-from rorepo.helpers.fhir_utils import ValidationException
+
+
+BASE_SERVICE_REQUEST = {
+    "resourceType": "ServiceRequest",
+    "intent": "order",
+    "status": "active",
+    "subject": {"reference": "Patient/example-patient-001"},
+    "code": {"concept": {"coding": [{"system": "http://snomed.info/sct", "code": "363679005", "display": "Imaging"}]}},
+}
 
 
 # -----------------------------
@@ -10,41 +20,28 @@ from rorepo.helpers.fhir_utils import ValidationException
 # -----------------------------
 def test_missing_intent():
     """Test that intent is required."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "status": "active",
-        "subject": {"reference": "Patient/example-patient-001"},
-        "code": {
-            "concept": {"coding": [{"system": "http://snomed.info/sct", "code": "363679005", "display": "Imaging"}]}
-        },
-    }
+    data = copy.deepcopy(BASE_SERVICE_REQUEST)
+    del data["intent"]
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         CustomServiceRequest(**data)
 
-    issues = exc.value.issues
-    assert any(i.location == ["intent"] for i in issues)
-    assert any("intent is required" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("intent" in str(e["loc"]) for e in errors)
+    assert any("intent is required" in e["msg"] for e in errors)
 
 
 def test_invalid_intent():
     """Test that intent must be one of the allowed values."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "intent": "invalid-intent",  # Invalid intent
-        "status": "active",
-        "subject": {"reference": "Patient/example-patient-001"},
-        "code": {
-            "concept": {"coding": [{"system": "http://snomed.info/sct", "code": "363679005", "display": "Imaging"}]}
-        },
-    }
+    data = copy.deepcopy(BASE_SERVICE_REQUEST)
+    data["intent"] = "invalid-intent"
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         CustomServiceRequest(**data)
 
-    issues = exc.value.issues
-    assert any(i.location == ["intent"] for i in issues)
-    assert any("intent must be one of" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("intent" in str(e["loc"]) for e in errors)
+    assert any("intent must be one of" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -52,41 +49,28 @@ def test_invalid_intent():
 # -----------------------------
 def test_missing_status():
     """Test that status is required."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "intent": "order",
-        "subject": {"reference": "Patient/example-patient-001"},
-        "code": {
-            "concept": {"coding": [{"system": "http://snomed.info/sct", "code": "363679005", "display": "Imaging"}]}
-        },
-    }
+    data = copy.deepcopy(BASE_SERVICE_REQUEST)
+    del data["status"]
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         CustomServiceRequest(**data)
 
-    issues = exc.value.issues
-    assert any(i.location == ["status"] for i in issues)
-    assert any("status is required" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("status" in str(e["loc"]) for e in errors)
+    assert any("status is required" in e["msg"] for e in errors)
 
 
 def test_invalid_status():
     """Test that status must be one of the allowed values."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "intent": "order",
-        "status": "invalid-status",  # Invalid status
-        "subject": {"reference": "Patient/example-patient-001"},
-        "code": {
-            "concept": {"coding": [{"system": "http://snomed.info/sct", "code": "363679005", "display": "Imaging"}]}
-        },
-    }
+    data = copy.deepcopy(BASE_SERVICE_REQUEST)
+    data["status"] = "invalid-status"
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         CustomServiceRequest(**data)
 
-    issues = exc.value.issues
-    assert any(i.location == ["status"] for i in issues)
-    assert any("status must be one of" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("status" in str(e["loc"]) for e in errors)
+    assert any("status must be one of" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -94,41 +78,28 @@ def test_invalid_status():
 # -----------------------------
 def test_missing_subject():
     """Test that subject is required."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "intent": "order",
-        "status": "active",
-        "code": {
-            "concept": {"coding": [{"system": "http://snomed.info/sct", "code": "363679005", "display": "Imaging"}]}
-        },
-    }
+    data = copy.deepcopy(BASE_SERVICE_REQUEST)
+    del data["subject"]
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         CustomServiceRequest(**data)
 
-    issues = exc.value.issues
-    assert any(i.location == ["subject"] for i in issues)
-    assert any("subject is required" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("subject" in str(e["loc"]) for e in errors)
+    assert any("subject is required" in e["msg"] for e in errors)
 
 
 def test_subject_not_patient():
     """Test that subject must reference a Patient."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "intent": "order",
-        "status": "active",
-        "subject": {"reference": "Practitioner/example-practitioner-001"},  # Not a Patient
-        "code": {
-            "concept": {"coding": [{"system": "http://snomed.info/sct", "code": "363679005", "display": "Imaging"}]}
-        },
-    }
+    data = copy.deepcopy(BASE_SERVICE_REQUEST)
+    data["subject"]["reference"] = "Practitioner/example-practitioner-001"
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         CustomServiceRequest(**data)
 
-    issues = exc.value.issues
-    assert any(i.location == ["subject"] for i in issues)
-    assert any("must reference a Patient" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("subject" in str(e["loc"]) for e in errors)
+    assert any("must reference a Patient" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -136,61 +107,41 @@ def test_subject_not_patient():
 # -----------------------------
 def test_missing_code():
     """Test that code is required."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "intent": "order",
-        "status": "active",
-        "subject": {"reference": "Patient/example-patient-001"},
-    }
+    data = copy.deepcopy(BASE_SERVICE_REQUEST)
+    del data["code"]
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         CustomServiceRequest(**data)
 
-    issues = exc.value.issues
-    assert any(i.location == ["code"] for i in issues)
-    assert any("code is required" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("code" in str(e["loc"]) for e in errors)
+    assert any("code is required" in e["msg"] for e in errors)
 
 
 def test_missing_code_coding():
     """Test that code.concept.coding is required."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "intent": "order",
-        "status": "active",
-        "subject": {"reference": "Patient/example-patient-001"},
-        "code": {
-            "concept": {}  # Missing coding
-        },
-    }
+    data = copy.deepcopy(BASE_SERVICE_REQUEST)
+    data["code"]["concept"] = {}
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         CustomServiceRequest(**data)
 
-    issues = exc.value.issues
-    assert any(i.location == ["code"] for i in issues)
-    assert any("code.coding is required" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("code" in str(e["loc"]) for e in errors)
+    assert any("code.coding is required" in e["msg"] for e in errors)
 
 
 def test_empty_code_coding():
     """Test that code.concept.coding cannot be empty."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "intent": "order",
-        "status": "active",
-        "subject": {"reference": "Patient/example-patient-001"},
-        "code": {
-            "concept": {
-                "coding": []  # Empty coding list
-            }
-        },
-    }
+    data = copy.deepcopy(BASE_SERVICE_REQUEST)
+    data["code"]["concept"]["coding"] = []
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         CustomServiceRequest(**data)
 
-    issues = exc.value.issues
-    assert any(i.location == ["code"] for i in issues)
-    assert any("code.coding is required" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("code" in str(e["loc"]) for e in errors)
+    assert any("code.coding is required" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -198,15 +149,7 @@ def test_empty_code_coding():
 # -----------------------------
 def test_valid_service_request():
     """Test that a valid service request is accepted."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "intent": "order",
-        "status": "active",
-        "subject": {"reference": "Patient/example-patient-001"},
-        "code": {
-            "concept": {"coding": [{"system": "http://snomed.info/sct", "code": "363679005", "display": "Imaging"}]}
-        },
-    }
+    data = copy.deepcopy(BASE_SERVICE_REQUEST)
 
     # Should not raise any exception
     service_request = CustomServiceRequest(**data)
@@ -224,15 +167,8 @@ def test_valid_service_request_with_all_intents():
         if intent == "plan":
             continue
 
-        data = {
-            "resourceType": "ServiceRequest",
-            "intent": intent,
-            "status": "active",
-            "subject": {"reference": "Patient/example-patient-001"},
-            "code": {
-                "concept": {"coding": [{"system": "http://snomed.info/sct", "code": "363679005", "display": "Imaging"}]}
-            },
-        }
+        data = copy.deepcopy(BASE_SERVICE_REQUEST)
+        data["intent"] = intent
 
         # Should not raise any exception
         service_request = CustomServiceRequest(**data)
@@ -244,15 +180,8 @@ def test_valid_service_request_with_all_statuses():
     valid_statuses = ["draft", "active", "on-hold", "revoked", "completed", "entered-in-error", "unknown"]
 
     for status in valid_statuses:
-        data = {
-            "resourceType": "ServiceRequest",
-            "intent": "order",
-            "status": status,
-            "subject": {"reference": "Patient/example-patient-001"},
-            "code": {
-                "concept": {"coding": [{"system": "http://snomed.info/sct", "code": "363679005", "display": "Imaging"}]}
-            },
-        }
+        data = copy.deepcopy(BASE_SERVICE_REQUEST)
+        data["status"] = status
 
         # Should not raise any exception
         service_request = CustomServiceRequest(**data)

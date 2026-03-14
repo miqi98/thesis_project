@@ -1,13 +1,57 @@
 """Testing the contraints from codex using pytest."""
 
+import copy
 import pytest
+from pydantic import ValidationError
 from rorepo.models.radiotherapy_treatment_plan_model import RadiotherapyTreatmentPlan
-from rorepo.helpers.fhir_utils import ValidationException
 
 
 """
 Tests for radiotherapy treatment plan constraints.
 """
+
+BASE_PLAN = {
+    "resourceType": "ServiceRequest",
+    "meta": {
+        "profile": [
+            "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
+        ]
+    },
+    "extension": [
+        {
+            "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality",
+            "valueCodeableConcept": {
+                "coding": [
+                    {
+                        "system": "http://snomed.info/sct",
+                        "code": "1156506007",
+                        "display": "External beam radiation therapy using photons",
+                    }
+                ]
+            },
+        },
+        {
+            "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-fractions-planned",
+            "valuePositiveInt": 5,
+        },
+    ],
+    "identifier": [
+        {"use": "usual", "system": "http://hospital.org/identifiers/plan-display", "value": "Plan A"},
+        {"use": "official", "system": "http://hospital.org/identifiers/plan-official", "value": "12345"},
+    ],
+    "status": "active",
+    "intent": "plan",
+    "category": [{"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}],
+    "code": {
+        "concept": {
+            "coding": [
+                {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
+            ]
+        }
+    },
+    "subject": {"reference": "Patient/example-patient-001"},
+    "basedOn": [{"reference": "ServiceRequest/course-prescription-001"}],
+}
 
 
 # -----------------------------
@@ -15,29 +59,14 @@ Tests for radiotherapy treatment plan constraints.
 # -----------------------------
 def test_missing_codex_profile():
     """Test for the presence of META.profile."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "status": "active",
-        "intent": "plan",
-        "category": [
-            {"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}
-        ],
-        "code": {
-            "concept": {
-                "coding": [
-                    {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
-                ]
-            }
-        },
-        "subject": {"reference": "Patient/example-patient-001"},
-        "basedOn": [{"reference": "ServiceRequest/course-prescription-001"}],
-    }
+    data = copy.deepcopy(BASE_PLAN)
+    del data["meta"]["profile"]
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentPlan(**data)
 
-    issues = exc.value.issues
-    assert any("meta.profile" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("meta.profile" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -45,34 +74,14 @@ def test_missing_codex_profile():
 # -----------------------------
 def test_invalid_intent_not_plan():
     """Test for the right intent."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "meta": {
-            "profile": [
-                "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
-            ]
-        },
-        "status": "active",
-        "intent": "order",  # Invalid: should be 'plan'
-        "category": [
-            {"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}
-        ],
-        "code": {
-            "concept": {
-                "coding": [
-                    {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
-                ]
-            }
-        },
-        "subject": {"reference": "Patient/example-patient-001"},
-        "basedOn": [{"reference": "ServiceRequest/course-prescription-001"}],
-    }
+    data = copy.deepcopy(BASE_PLAN)
+    data["intent"] = "order"
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentPlan(**data)
 
-    issues = exc.value.issues
-    assert any("intent must be 'plan'" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("intent must be 'plan'" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -80,34 +89,14 @@ def test_invalid_intent_not_plan():
 # -----------------------------
 def test_invalid_status():
     """Test for the status."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "meta": {
-            "profile": [
-                "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
-            ]
-        },
-        "status": "unknown",  # Invalid status
-        "intent": "plan",
-        "category": [
-            {"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}
-        ],
-        "code": {
-            "concept": {
-                "coding": [
-                    {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
-                ]
-            }
-        },
-        "subject": {"reference": "Patient/example-patient-001"},
-        "basedOn": [{"reference": "ServiceRequest/course-prescription-001"}],
-    }
+    data = copy.deepcopy(BASE_PLAN)
+    data["status"] = "unknown"
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentPlan(**data)
 
-    issues = exc.value.issues
-    assert any("status must be one of" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("status must be one of" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -115,40 +104,14 @@ def test_invalid_status():
 # -----------------------------
 def test_missing_treatment_plan_category():
     """Test for the presence of the category."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "meta": {
-            "profile": [
-                "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
-            ]
-        },
-        "status": "active",
-        "intent": "plan",
-        "category": [
-            {
-                "coding": [
-                    {
-                        "code": "wrong-category"  # Missing SNOMED code
-                    }
-                ]
-            }
-        ],
-        "code": {
-            "concept": {
-                "coding": [
-                    {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
-                ]
-            }
-        },
-        "subject": {"reference": "Patient/example-patient-001"},
-        "basedOn": [{"reference": "ServiceRequest/course-prescription-001"}],
-    }
+    data = copy.deepcopy(BASE_PLAN)
+    data["category"][0]["coding"][0]["code"] = "wrong-category"
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentPlan(**data)
 
-    issues = exc.value.issues
-    assert any("category must include SNOMED" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("category must include SNOMED" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -156,35 +119,26 @@ def test_missing_treatment_plan_category():
 # -----------------------------
 def test_missing_modality_extension():
     """Test for the presence of the modality."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "meta": {
-            "profile": [
-                "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
-            ]
-        },
-        "status": "active",
-        "intent": "plan",
-        "category": [
-            {"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}
-        ],
-        "code": {
-            "concept": {
-                "coding": [
-                    {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
-                ]
-            }
-        },
-        "subject": {"reference": "Patient/example-patient-001"},
-        "basedOn": [{"reference": "ServiceRequest/course-prescription-001"}],
-        # Missing modality extension
-    }
+    data = copy.deepcopy(BASE_PLAN)
+    data["extension"] = [e for e in data["extension"] if "codexrt-radiotherapy-modality" not in e["url"]]
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentPlan(**data)
 
-    issues = exc.value.issues
-    assert any("modality extension is required" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("modality extension is required" in e["msg"] for e in errors)
+
+
+def test_missing_fractions_planned():
+    """Test for the presence of fractions-planned extension."""
+    data = copy.deepcopy(BASE_PLAN)
+    data["extension"] = [e for e in data["extension"] if "codexrt-radiotherapy-fractions-planned" not in e["url"]]
+
+    with pytest.raises(ValidationError) as exc:
+        RadiotherapyTreatmentPlan(**data)
+
+    errors = exc.value.errors()
+    assert any("radiotherapy-fractions-planned" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -192,98 +146,26 @@ def test_missing_modality_extension():
 # -----------------------------
 def test_missing_basedon():
     """Test on basedon presence."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "meta": {
-            "profile": [
-                "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
-            ]
-        },
-        "extension": [
-            {
-                "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-modality",
-                "valueCodeableConcept": {
-                    "coding": [
-                        {
-                            "system": "http://snomed.info/sct",
-                            "code": "1156506007",
-                            "display": "External beam radiation therapy using photons",
-                        }
-                    ]
-                },
-            }
-        ],
-        "status": "active",
-        "intent": "plan",
-        "category": [
-            {"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}
-        ],
-        "code": {
-            "concept": {
-                "coding": [
-                    {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
-                ]
-            }
-        },
-        "subject": {"reference": "Patient/example-patient-001"},
-        # Missing basedOn
-    }
+    data = copy.deepcopy(BASE_PLAN)
+    del data["basedOn"]
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentPlan(**data)
 
-    issues = exc.value.issues
-    assert any("basedOn must reference" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("basedOn must reference" in e["msg"] for e in errors)
 
 
 def test_basedon_wrong_reference_type():
     """Test on rightfulness of the basedon."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "meta": {
-            "profile": [
-                "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
-            ]
-        },
-        "extension": [
-            {
-                "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-modality",
-                "valueCodeableConcept": {
-                    "coding": [
-                        {
-                            "system": "http://snomed.info/sct",
-                            "code": "1156506007",
-                            "display": "External beam radiation therapy using photons",
-                        }
-                    ]
-                },
-            }
-        ],
-        "status": "active",
-        "intent": "plan",
-        "category": [
-            {"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}
-        ],
-        "code": {
-            "concept": {
-                "coding": [
-                    {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
-                ]
-            }
-        },
-        "subject": {"reference": "Patient/example-patient-001"},
-        "basedOn": [
-            {
-                "reference": "Patient/wrong-reference"  # Wrong type
-            }
-        ],
-    }
+    data = copy.deepcopy(BASE_PLAN)
+    data["basedOn"][0]["reference"] = "Patient/wrong-reference"
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentPlan(**data)
 
-    issues = exc.value.issues
-    assert any("basedOn must reference" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("basedOn must reference" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -291,50 +173,40 @@ def test_basedon_wrong_reference_type():
 # -----------------------------
 def test_replaces_wrong_reference_type():
     """Test for the reference."""
-    data = {
-        "resourceType": "ServiceRequest",
-        "meta": {
-            "profile": [
-                "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
-            ]
-        },
-        "extension": [
-            {
-                "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-modality",
-                "valueCodeableConcept": {
-                    "coding": [
-                        {
-                            "system": "http://snomed.info/sct",
-                            "code": "1156506007",
-                            "display": "External beam radiation therapy using photons",
-                        }
-                    ]
-                },
-            }
-        ],
-        "status": "active",
-        "intent": "plan",
-        "category": [
-            {"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}
-        ],
-        "code": {
-            "concept": {
-                "coding": [
-                    {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
-                ]
-            }
-        },
-        "subject": {"reference": "Patient/example-patient-001"},
-        "basedOn": [{"reference": "ServiceRequest/course-prescription-001"}],
-        "replaces": [
-            {
-                "reference": "Patient/wrong-reference"  # Wrong type
-            }
-        ],
-    }
+    data = copy.deepcopy(BASE_PLAN)
+    data["replaces"] = [{"reference": "Patient/wrong-reference"}]
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentPlan(**data)
 
-    issues = exc.value.issues
-    assert any("replaces must reference" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("replaces must reference" in e["msg"] for e in errors)
+
+
+# -----------------------------
+# IDENTIFIERS
+# -----------------------------
+def test_missing_identifier_slices():
+    """Test for the presence of required identifier slices."""
+    data = copy.deepcopy(BASE_PLAN)
+    data["identifier"] = []  # Remove all identifiers
+
+    with pytest.raises(ValidationError) as exc:
+        RadiotherapyTreatmentPlan(**data)
+
+    errors = exc.value.errors()
+    assert any("displayName slice" in e["msg"] for e in errors)
+    assert any("official slice" in e["msg"] for e in errors)
+
+
+# -----------------------------
+# VALID PLAN
+# -----------------------------
+def test_valid_radiotherapy_treatment_plan():
+    """Test that a fully valid radiotherapy treatment plan is accepted."""
+    data = copy.deepcopy(BASE_PLAN)
+
+    # Should not raise any exception
+    plan = RadiotherapyTreatmentPlan(**data)
+    assert plan.intent == "plan"
+    assert plan.status == "active"
