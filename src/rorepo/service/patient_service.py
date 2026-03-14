@@ -2,50 +2,81 @@
 
 import uuid
 from rorepo.models.patient_model import USCorePatient
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 from rorepo.storage import patient_store
 
 
 async def create_patient(resource: USCorePatient):
     """Create a new patient with the USCorePatient profile.
 
-    Args: A USCorePatient resource to be saved
+    Args:
+        resource (USCorePatient): A USCorePatient resource to be saved.
 
-    Returns:The saved USCorePatient resource
+    Returns:
+        USCorePatient: The saved USCorePatient resource.
+
     """
     id_ = str(uuid.uuid4())
-    return await patient_store.save_patient(id_, resource)
+    try:
+        return await patient_store.save_patient(id_, resource)
+    except Exception as e:
+        raise_validation_error(
+            [Issue(message=f"Database error on create: {e}", code="processing", location=["Patient"])], resource
+        )
 
 
 async def update_patient(id_: str, resource: USCorePatient):
     """Update an existing Patient.
 
-    Args:The patient ID
-        resource: The updated USCorePatient resource
+    Args:
+        id_ (str): The patient ID.
+        resource (USCorePatient): The updated USCorePatient resource.
 
-    Returns:The updated USCorePatient resource
+    Returns:
+        USCorePatient: The updated USCorePatient resource.
+
     """
-    patient = await patient_store.update_patient(id_, resource)
-    return patient
+    try:
+        patient = await patient_store.update_patient(id_, resource)
+        return patient
+    except Exception as e:
+        raise_validation_error(
+            [Issue(message=f"Database error on update: {e}", code="processing", location=[f"Patient/{id_}"])], resource
+        )
 
 
 async def delete_patient(id_: str):
     """Delete a Patient by ID.
 
-    Args: The patient ID to delete
+    Args:
+        id_ (str): The patient ID to delete.
 
-    Returns:True if deletion was successful
+    Returns:
+        dict: A dictionary indicating the deletion was successful.
+
     """
-    return await patient_store.delete_patient(id_)
+    try:
+        return await patient_store.delete_patient(id_)
+    except Exception as e:
+        raise_validation_error(
+            [Issue(message=f"Database error on delete: {e}", code="processing", location=[f"Patient/{id_}"])], id_
+        )
 
 
 async def read_patient(id_: str):
     """Read a Patient by ID.
 
     Args:
-        id_: The patient ID to read
+        id_ (str): The patient ID to read.
 
-    Returns:The USCorePatient resource
+    Returns:
+        dict: The USCorePatient resource as a dictionary.
 
     """
-    patient = await patient_store.read_patient(id_)
-    return patient
+    try:
+        patient = await patient_store.read_patient(id_)
+        return patient
+    except Exception as e:
+        raise_validation_error(
+            [Issue(message=f"Database error on read: {e}", code="processing", location=[f"Patient/{id_}"])], id_
+        )
