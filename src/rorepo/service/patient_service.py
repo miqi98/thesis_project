@@ -1,9 +1,12 @@
 """Patient service layer for CRUD operations."""
 
+import json
 import uuid
+from pydantic import ValidationError
 from rorepo.models.patient_model import USCorePatient
 from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 from rorepo.storage import patient_store
+from rorepo.storage.tables import PatientTable
 
 
 async def create_patient(resource: USCorePatient):
@@ -16,6 +19,39 @@ async def create_patient(resource: USCorePatient):
         USCorePatient: The saved USCorePatient resource.
 
     """
+    # Check for MRN uniqueness
+    mrn_value = None
+    if resource.identifier:
+        for ident in resource.identifier:
+            if getattr(ident, "system", None) == "http://hospital.org/mrn":
+                mrn_value = getattr(ident, "value", None)
+                break
+
+    if mrn_value:
+        try:
+            all_patients = await PatientTable.select()
+            for p in all_patients:
+                p_data = json.loads(p["data"])
+                for p_ident in p_data.get("identifier", []):
+                    if p_ident.get("system") == "http://hospital.org/mrn" and p_ident.get("value") == mrn_value:
+                        raise_validation_error(
+                            [
+                                Issue(
+                                    message=f"Patient with MRN '{mrn_value}' already exists.",
+                                    code="duplicate",
+                                    location=["identifier"],
+                                )
+                            ],
+                            resource,
+                        )
+        except ValidationError:
+            # Re-raise the validation error if duplicate is found
+            raise
+        except Exception as e:
+            raise_validation_error(
+                [Issue(message=f"Database error on MRN check: {e}", code="processing", location=["Patient"])], resource
+            )
+
     id_ = str(uuid.uuid4())
     try:
         return await patient_store.save_patient(id_, resource)
