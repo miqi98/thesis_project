@@ -9,17 +9,8 @@ from rorepo.storage import patient_store
 from rorepo.storage.tables import PatientTable
 
 
-async def create_patient(resource: USCorePatient):
-    """Create a new patient with the USCorePatient profile.
-
-    Args:
-        resource (USCorePatient): A USCorePatient resource to be saved.
-
-    Returns:
-        USCorePatient: The saved USCorePatient resource.
-
-    """
-    # Check for MRN uniqueness
+async def _ensure_mrn_uniqueness(resource: USCorePatient):
+    """Ensure the patient's MRN is unique in the database."""
     mrn_value = None
     if resource.identifier:
         for ident in resource.identifier:
@@ -45,16 +36,37 @@ async def create_patient(resource: USCorePatient):
                             resource,
                         )
         except ValidationError:
-            # Re-raise the validation error if duplicate is found
             raise
         except Exception as e:
             raise_validation_error(
                 [Issue(message=f"Database error on MRN check: {e}", code="processing", location=["Patient"])], resource
             )
 
+
+async def _ensure_patient_exists(id_: str):
+    """Ensure the patient exists by ID, otherwise raise a Not Found error."""
+    existing = await patient_store.check_patient(id_)
+    if not existing:
+        raise_validation_error([Issue(message="Patient not found", code="not-found")], id_)
+
+
+async def create_patient(resource: USCorePatient):
+    """Create a new patient with the USCorePatient profile.
+
+    Args:
+        resource (USCorePatient): A USCorePatient resource to be saved.
+
+    Returns:
+        USCorePatient: The saved USCorePatient resource.
+
+    """
+    await _ensure_mrn_uniqueness(resource)
+
     id_ = str(uuid.uuid4())
     try:
         return await patient_store.save_patient(id_, resource)
+    except ValidationError:
+        raise
     except Exception as e:
         raise_validation_error(
             [Issue(message=f"Database error on create: {e}", code="processing", location=["Patient"])], resource
@@ -73,8 +85,12 @@ async def update_patient(id_: str, resource: USCorePatient):
 
     """
     try:
+        await _ensure_patient_exists(id_)
+
         patient = await patient_store.update_patient(id_, resource)
         return patient
+    except ValidationError:
+        raise
     except Exception as e:
         raise_validation_error(
             [Issue(message=f"Database error on update: {e}", code="processing", location=[f"Patient/{id_}"])], resource
@@ -92,7 +108,11 @@ async def delete_patient(id_: str):
 
     """
     try:
+        await _ensure_patient_exists(id_)
+
         return await patient_store.delete_patient(id_)
+    except ValidationError:
+        raise
     except Exception as e:
         raise_validation_error(
             [Issue(message=f"Database error on delete: {e}", code="processing", location=[f"Patient/{id_}"])], id_
@@ -111,7 +131,12 @@ async def read_patient(id_: str):
     """
     try:
         patient = await patient_store.read_patient(id_)
+        if not patient:
+            raise_validation_error([Issue(message="Patient not found", code="not-found")], id_)
+
         return patient
+    except ValidationError:
+        raise
     except Exception as e:
         raise_validation_error(
             [Issue(message=f"Database error on read: {e}", code="processing", location=[f"Patient/{id_}"])], id_

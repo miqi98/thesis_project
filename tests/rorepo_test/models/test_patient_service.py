@@ -64,3 +64,46 @@ def test_create_patient_duplicate_mrn(mock_select):
     errors = exc.value.errors()
     error_messages = [e.get("ctx", {}).get("error", "") for e in errors]
     assert any("already exists" in msg for msg in error_messages)
+
+
+@patch("rorepo.service.patient_service.patient_store.check_patient", new_callable=AsyncMock)
+def test_update_patient_not_found(mock_check_patient):
+    """Test that updating a non-existent patient raises a ValidationError."""
+    # Ensure the patient doesn't exist
+    mock_check_patient.return_value = None
+
+    resource = USCorePatient(**VALID_PATIENT_DATA)
+    with pytest.raises(ValidationError) as exc:
+        asyncio.run(patient_service.update_patient("invalid-id", resource))
+
+    errors = exc.value.errors()
+    error_messages = [e.get("ctx", {}).get("error", "") for e in errors]
+    assert any("Patient not found" in msg for msg in error_messages)
+
+
+@patch("rorepo.service.patient_service.patient_store.check_patient", new_callable=AsyncMock)
+def test_delete_patient_not_found(mock_check_patient):
+    """Test that deleting a non-existent patient raises a ValidationError."""
+    # Ensure the patient doesn't exist
+    mock_check_patient.return_value = None
+
+    with pytest.raises(ValidationError) as exc:
+        asyncio.run(patient_service.delete_patient("invalid-id"))
+
+    errors = exc.value.errors()
+    error_messages = [e.get("ctx", {}).get("error", "") for e in errors]
+    assert any("Patient not found" in msg for msg in error_messages)
+
+
+@patch("rorepo.service.patient_service.patient_store.read_patient", new_callable=AsyncMock)
+def test_read_patient_not_found(mock_read_patient):
+    """Test that reading a non-existent patient raises a ValidationError."""
+    # Ensure the patient doesn't exist
+    mock_read_patient.return_value = None
+
+    with pytest.raises(ValidationError) as exc:
+        asyncio.run(patient_service.read_patient("invalid-id"))
+
+    errors = exc.value.errors()
+    error_messages = [e.get("ctx", {}).get("error", "") for e in errors]
+    assert any("Patient not found" in msg for msg in error_messages)

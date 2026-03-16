@@ -4,7 +4,6 @@ import json
 
 from rorepo.storage.tables import PatientTable
 from rorepo.models.patient_model import USCorePatient
-from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 # Save new patient
@@ -27,6 +26,14 @@ async def save_patient(id_: str, resource: USCorePatient):
     return resource
 
 
+async def check_patient(id_: str):
+    """Return the patient row if it exists, else None."""
+    existing = await PatientTable.select().where(PatientTable.id == id_).first()
+    if not existing:
+        return None
+    return existing
+
+
 async def update_patient(id_: str, resource: USCorePatient):
     """Update an existing patient in the database.
 
@@ -35,10 +42,6 @@ async def update_patient(id_: str, resource: USCorePatient):
 
     Returns:The updated USCorePatient resource
     """
-    existing = await PatientTable.select().where(PatientTable.id == id_).first()
-    if not existing:
-        raise_validation_error([Issue(message="Patient not found", code="not-found")], resource)
-
     await (
         PatientTable.update(
             {
@@ -65,10 +68,6 @@ async def delete_patient(id_: str):
 
     Returns:A dict indicating the deletion was successful
     """
-    existing = await PatientTable.select().where(PatientTable.id == id_).first()
-    if not existing:
-        raise_validation_error([Issue(message="Patient not found", code="not-found")], id_)
-
     await PatientTable.delete().where(PatientTable.id == id_).run()
     return {"deleted": id_}
 
@@ -82,6 +81,6 @@ async def read_patient(id_: str):
     """
     existing = await PatientTable.objects().get(PatientTable.id == id_)
     if not existing:
-        raise_validation_error([Issue(message="Patient not found", code="not-found")], id_)
+        return None
 
     return json.loads(existing.data)  # convert string → dict
