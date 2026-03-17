@@ -3,7 +3,6 @@
 from fastapi import APIRouter
 
 from rorepo.models.patient_model import USCorePatient
-from rorepo.storage import patient_store
 from rorepo.service import patient_service
 
 
@@ -25,7 +24,7 @@ async def update_patient_route(id_: str, resource: USCorePatient):
 
     Returns:The updated patient as a dictionary
     """
-    patient = await patient_store.update_patient(id_, resource)
+    patient = await patient_service.update_patient(id_, resource)
     return patient.model_dump()
 
 
@@ -37,7 +36,7 @@ async def delete_patient_route(id_: str):
 
     Returns:A dict indicating the deletion was successful
     """
-    return await patient_store.delete_patient(id_)
+    return await patient_service.delete_patient(id_)
 
 
 @router.get("/{id_}")
@@ -48,10 +47,8 @@ async def get_patient(id_: str):
 
     Returns:A USCorePatient resource
     """
-    patient_dict = await patient_store.read_patient(id_)
-    # If it's an OperationOutcome, return as-is
-    if patient_dict.get("resourceType") == "OperationOutcome":
-        return patient_dict
-    # Otherwise, cast to USCorePatient
+    patient_dict = await patient_service.read_patient(id_)
+    # patient_dict is guaranteed to be valid here, because read_patient
+    # will automatically raise a ValidationError (OperationOutcome) if not found.
     patient = USCorePatient(**patient_dict)
     return patient

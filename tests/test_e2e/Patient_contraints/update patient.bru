@@ -5,7 +5,7 @@ meta {
 }
 
 put {
-  url: http://127.0.0.1:8000/Patient/6e4bcc54-cee2-4490-9852-fbb17c14d3c5
+  url: http://127.0.0.1:8000/Patient/c5aebdcf-f705-4965-91ee-8f8a95179866
   body: json
   auth: inherit
 }
@@ -13,26 +13,40 @@ put {
 body:json {
   {
     "resourceType": "Patient",
-    "id": "6e4bcc54-cee2-4490-9852-fbb17c14d3c5",
     "identifier": [
       {
         "system": "http://hospital.org/mrn",
-        "value": "12345"
+        "value": "C-90210"
       }
     ],
     "name": [
       {
-        "family": "Doe",
-        "given": [
-          "John"
-        ]
+        "family": "Mbaye",
+        "given": ["Aminata"]
       }
     ],
-    "birthDate": "1990-05-20",
-    "gender": "male"
+    "gender": "female",
+    "birthDate": "1989-07-14",
+    "telecom": [
+      {
+        "system": "email",
+        "value": "aminata.mbaye@example.com",
+        "use": "home"
+      }
+    ],
+    "address": [
+      {
+        "line": ["Rue des Orchidées 12"],
+        "city": "Namur",
+        "postalCode": "5000",
+        "country": "BE"
+      }
+    ]
   }
+  
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
 }

@@ -3,7 +3,7 @@
 import copy
 import pytest
 from pydantic import ValidationError
-from rorepo.models.Appointment_model import SMRTAppointment
+from rorepo.models.appointment_model import SMRTAppointment
 
 
 BASE_APPOINTMENT = {
