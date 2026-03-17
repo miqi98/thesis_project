@@ -7,6 +7,16 @@ from rorepo.models.appointment_model import SMRTAppointment
 router = APIRouter()
 
 
+@router.get("")
+async def search_appointments_route(patient: str | None = None):
+    """Search for appointments, e.g., by patient participant."""
+    if patient:
+        return await appointmentService.search_appointments(patient)
+
+    # Return empty Bundle if no valid search parameters are provided
+    return {"resourceType": "Bundle", "type": "searchset", "total": 0, "entry": []}
+
+
 @router.post("")
 async def create_appointment(resource: SMRTAppointment):
     """Create a new appointment resource."""

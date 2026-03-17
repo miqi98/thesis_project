@@ -5,7 +5,7 @@ Includes OperationOutcome generation and validation error handling.
 
 import uuid
 from pydantic import ValidationError
-from rorepo.models.Appointment_model import SMRTAppointment
+from rorepo.models.appointment_model import SMRTAppointment
 from rorepo.storage import appointment_store
 from rorepo.storage.tables import PatientTable, AppointmentTable
 from rorepo.helpers.fhir_utils import Issue, raise_validation_error
@@ -128,4 +128,24 @@ async def delete_appointment(id_: str):
     except Exception as e:
         raise_validation_error(
             [Issue(message=f"Database error on delete: {e}", code="processing", location=[f"Appointment/{id_}"])], id_
+        )
+
+
+async def search_appointments(patient: str):
+    """Search appointments by patient reference and return a FHIR searchset Bundle."""
+    try:
+        # Extract ID if a full reference like 'Patient/123' was provided
+        patient_id = patient.replace("Patient/", "")
+        payloads = await appointment_store.search_appointments_by_patient(patient_id)
+
+        # Wrap the results in a standard FHIR Bundle
+        return {
+            "resourceType": "Bundle",
+            "type": "searchset",
+            "total": len(payloads),
+            "entry": [{"resource": payload} for payload in payloads],
+        }
+    except Exception as e:
+        raise_validation_error(
+            [Issue(message=f"Database error on search: {e}", code="processing", location=["Appointment"])], patient
         )

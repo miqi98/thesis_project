@@ -2,7 +2,7 @@
 
 import json
 from rorepo.storage.tables import AppointmentTable
-from rorepo.models.Appointment_model import SMRTAppointment
+from rorepo.models.appointment_model import SMRTAppointment
 from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
@@ -90,3 +90,14 @@ async def read_appointment(id_: str):
 
     # If existing is a row object
     return json.loads(existing.data)
+
+
+async def search_appointments_by_patient(patient_id: str):
+    """Retrieve all appointments for a specific patient."""
+    # Ensure we are querying the exact reference string stored in the database
+    patient_ref = f"Patient/{patient_id}" if not patient_id.startswith("Patient/") else patient_id
+
+    records = await AppointmentTable.select().where(AppointmentTable.patient_ref == patient_ref)
+
+    # Return the parsed JSON data for each record found
+    return [json.loads(record["data"]) if isinstance(record, dict) else json.loads(record.data) for record in records]

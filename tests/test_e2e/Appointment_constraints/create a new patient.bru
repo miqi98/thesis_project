@@ -1,0 +1,52 @@
+meta {
+  name: create a new patient
+  type: http
+  seq: 12
+}
+
+post {
+  url: http://127.0.0.1:8000/Patient
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Patient",
+    "identifier": [
+      {
+        "system": "http://hospital.org/mrn",
+        "value": "D-77421"
+      }
+    ],
+    "name": [
+      {
+        "family": "Kowalski",
+        "given": ["Marek", "Jan"]
+      }
+    ],
+    "gender": "male",
+    "birthDate": "1965-09-28",
+    "telecom": [
+      {
+        "system": "phone",
+        "value": "+32-2-555-8899",
+        "use": "home"
+      }
+    ],
+    "address": [
+      {
+        "line": ["Rue du Moulin 7"],
+        "city": "Charleroi",
+        "postalCode": "6000",
+        "country": "BE"
+      }
+    ]
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
