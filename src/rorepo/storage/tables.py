@@ -34,6 +34,7 @@ class AppointmentTable(Table):
     start = Varchar(length=30, index=True, null=True)  # start datetime (ISO string)
     end = Varchar(length=30, index=True, null=True)  # end datetime (ISO string)
     patient_ref = Varchar(length=100, index=True, null=True)  # reference to Patient resource
+    device_ref = Varchar(length=100, index=True, null=True)  # reference to Device resource
 
     data = JSON()  # Full Appointment resource as JSON
 

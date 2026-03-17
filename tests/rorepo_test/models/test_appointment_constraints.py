@@ -3,13 +3,16 @@
 import copy
 import pytest
 from pydantic import ValidationError
-from rorepo.models.Appointment_model import CustomAppointment
+from rorepo.models.Appointment_model import SMRTAppointment
 
 
 BASE_APPOINTMENT = {
     "resourceType": "Appointment",
     "status": "booked",
-    "participant": [{"actor": {"reference": "Patient/example-patient-001"}, "status": "accepted"}],
+    "participant": [
+        {"actor": {"reference": "Patient/example-patient-001"}, "status": "accepted"},
+        {"actor": {"reference": "Device/example-device-001"}, "status": "accepted"},
+    ],
     "start": "2024-01-15T10:00:00Z",
     "end": "2024-01-15T11:00:00Z",
 }
@@ -24,7 +27,7 @@ def test_missing_status():
     del data["status"]
 
     with pytest.raises(ValidationError) as exc:
-        CustomAppointment(**data)
+        SMRTAppointment(**data)
 
     errors = exc.value.errors()
     assert any("status" in str(e["loc"]) for e in errors)
@@ -37,7 +40,7 @@ def test_invalid_status():
     data["status"] = "pending"
 
     with pytest.raises(ValidationError) as exc:
-        CustomAppointment(**data)
+        SMRTAppointment(**data)
 
     errors = exc.value.errors()
     assert any("status" in str(e["loc"]) for e in errors)
@@ -53,24 +56,64 @@ def test_missing_participant():
     del data["participant"]
 
     with pytest.raises(ValidationError) as exc:
-        CustomAppointment(**data)
+        SMRTAppointment(**data)
 
     errors = exc.value.errors()
     assert any("participant" in str(e["loc"]) for e in errors)
     assert any("participent" in e["msg"].lower() or "participant" in e["msg"].lower() for e in errors)
 
 
-def test_participant_without_patient():
-    """Test that participant must include a Patient reference."""
+def test_empty_participant_list():
+    """Test that participant list cannot be empty."""
     data = copy.deepcopy(BASE_APPOINTMENT)
-    data["participant"][0]["actor"]["reference"] = "Practitioner/example-practitioner-001"
+    data["participant"] = []
 
     with pytest.raises(ValidationError) as exc:
-        CustomAppointment(**data)
+        SMRTAppointment(**data)
 
     errors = exc.value.errors()
     assert any("participant" in str(e["loc"]) for e in errors)
+
+
+def test_participant_without_patient():
+    """Test that participant must include a Patient reference."""
+    data = copy.deepcopy(BASE_APPOINTMENT)
+    # Remove the Patient participant
+    data["participant"] = [p for p in data["participant"] if not p["actor"]["reference"].startswith("Patient/")]
+
+    with pytest.raises(ValidationError) as exc:
+        SMRTAppointment(**data)
+
+    errors = exc.value.errors()
+    assert any("actor" in str(e["loc"]) for e in errors)
     assert any("Patient participant" in e["msg"] for e in errors)
+
+
+def test_participant_without_device():
+    """Test that participant must include a Device reference."""
+    data = copy.deepcopy(BASE_APPOINTMENT)
+    # Remove the Device participant
+    data["participant"] = [p for p in data["participant"] if not p["actor"]["reference"].startswith("Device/")]
+
+    with pytest.raises(ValidationError) as exc:
+        SMRTAppointment(**data)
+
+    errors = exc.value.errors()
+    assert any("actor" in str(e["loc"]) for e in errors)
+    assert any("device participant" in e["msg"].lower() for e in errors)
+
+
+def test_participant_missing_actor():
+    """Test validation when a participant is missing its actor reference."""
+    data = copy.deepcopy(BASE_APPOINTMENT)
+    # Remove actor from the first participant
+    del data["participant"][0]["actor"]
+
+    with pytest.raises(ValidationError) as exc:
+        SMRTAppointment(**data)
+
+    errors = exc.value.errors()
+    assert any("Patient participant" in e["msg"] or "device participant" in e["msg"].lower() for e in errors)
 
 
 # -----------------------------
@@ -82,7 +125,7 @@ def test_missing_start():
     del data["start"]
 
     with pytest.raises(ValidationError) as exc:
-        CustomAppointment(**data)
+        SMRTAppointment(**data)
 
     errors = exc.value.errors()
     assert any("start" in str(e["loc"]) for e in errors)
@@ -98,7 +141,7 @@ def test_missing_end():
     del data["end"]
 
     with pytest.raises(ValidationError) as exc:
-        CustomAppointment(**data)
+        SMRTAppointment(**data)
 
     errors = exc.value.errors()
     assert any("end" in str(e["loc"]) for e in errors)
@@ -112,7 +155,7 @@ def test_end_before_start():
     data["end"] = "2024-01-15T10:00:00Z"
 
     with pytest.raises(ValidationError) as exc:
-        CustomAppointment(**data)
+        SMRTAppointment(**data)
 
     errors = exc.value.errors()
     assert any("end time must be later than start time" in e["msg"] for e in errors)
@@ -126,9 +169,9 @@ def test_valid_appointment():
     data = copy.deepcopy(BASE_APPOINTMENT)
 
     # Should not raise any exception
-    appointment = CustomAppointment(**data)
+    appointment = SMRTAppointment(**data)
     assert appointment.status == "booked"
-    assert len(appointment.participant) == 1
+    assert len(appointment.participant) == 2
     # FHIR converts datetime strings to datetime objects
     assert appointment.start is not None
     assert appointment.end is not None
@@ -143,5 +186,5 @@ def test_valid_appointment_with_multiple_statuses():
         data["status"] = status
 
         # Should not raise any exception
-        appointment = CustomAppointment(**data)
+        appointment = SMRTAppointment(**data)
         assert appointment.status == status
