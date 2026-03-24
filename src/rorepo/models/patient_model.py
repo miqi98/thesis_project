@@ -48,7 +48,7 @@ class USCorePatient(FhirPatient):
             dict: The validated values.
 
         Raises:
-            ValidationException: If any of the partial US Core constraints are violated.
+            ValidationError: If any of the partial US Core constraints are violated.
 
         """
         issues = []
