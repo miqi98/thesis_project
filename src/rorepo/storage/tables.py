@@ -12,6 +12,7 @@ class PatientTable(Table):
     family_name = Varchar(length=100, index=True, null=True)
     given_name = Varchar(length=100, index=True, null=True)
     birth_date = Varchar(length=20, index=True, null=True)
+    mrn = Varchar(length=100, index=True, null=True)
 
     data = JSON()  # Full Patient resource as JSON
 

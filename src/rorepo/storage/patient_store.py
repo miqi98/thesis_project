@@ -7,6 +7,11 @@ from rorepo.models.patient_model import USCorePatient
 from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
+async def get_patient_by_mrn(mrn: str):
+    """Query the database to find a patient by their MRN."""
+    return await PatientTable.select().where(PatientTable.mrn == mrn).first()
+
+
 # Save new patient
 async def save_patient(id_: str, resource: USCorePatient):
     """Save a new patient to the database.
@@ -16,6 +21,15 @@ async def save_patient(id_: str, resource: USCorePatient):
 
     Returns:The saved USCorePatient resource
     """
+    # Extraire la valeur du MRN
+    mrn_value = None
+    if resource.identifier:
+        for ident in resource.identifier:
+            system = ident.get("system") if isinstance(ident, dict) else getattr(ident, "system", None)
+            if system == "http://hospital.org/mrn":
+                mrn_value = ident.get("value") if isinstance(ident, dict) else getattr(ident, "value", None)
+                break
+
     resource.id = id_
     await PatientTable(
         id=id_,
@@ -23,6 +37,7 @@ async def save_patient(id_: str, resource: USCorePatient):
         family_name=resource.name[0].family if resource.name else None,
         given_name=" ".join(resource.name[0].given) if resource.name and resource.name[0].given else None,
         birth_date=str(resource.birthDate) if resource.birthDate else None,
+        mrn=mrn_value,
     ).save()
     return resource
 
@@ -39,6 +54,15 @@ async def update_patient(id_: str, resource: USCorePatient):
     if not existing:
         raise_validation_error([Issue(message="Patient not found", code="not-found")], resource)
 
+    # Extraire la valeur du MRN
+    mrn_value = None
+    if resource.identifier:
+        for ident in resource.identifier:
+            system = ident.get("system") if isinstance(ident, dict) else getattr(ident, "system", None)
+            if system == "http://hospital.org/mrn":
+                mrn_value = ident.get("value") if isinstance(ident, dict) else getattr(ident, "value", None)
+                break
+
     await (
         PatientTable.update(
             {
@@ -48,6 +72,7 @@ async def update_patient(id_: str, resource: USCorePatient):
                 if resource.name and resource.name[0].given
                 else None,
                 PatientTable.birth_date: str(resource.birthDate) if resource.birthDate else None,
+                PatientTable.mrn: mrn_value,
             }
         )
         .where(PatientTable.id == id_)

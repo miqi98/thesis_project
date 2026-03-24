@@ -1,6 +1,5 @@
 """Patient service layer for CRUD operations."""
 
-import json
 import uuid
 from pydantic import ValidationError
 from rorepo.models.patient_model import USCorePatient
@@ -29,21 +28,19 @@ async def create_patient(resource: USCorePatient):
 
     if mrn_value:
         try:
-            all_patients = await PatientTable.select()
-            for p in all_patients:
-                p_data = json.loads(p["data"])
-                for p_ident in p_data.get("identifier", []):
-                    if p_ident.get("system") == "http://hospital.org/mrn" and p_ident.get("value") == mrn_value:
-                        raise_validation_error(
-                            [
-                                Issue(
-                                    message=f"Patient with MRN '{mrn_value}' already exists.",
-                                    code="duplicate",
-                                    location=["identifier"],
-                                )
-                            ],
-                            resource,
+            # Optimisation: On demande directement à la base de données de chercher le MRN
+            existing = await PatientTable.select().where(PatientTable.mrn == mrn_value).first()
+            if existing:
+                raise_validation_error(
+                    [
+                        Issue(
+                            message=f"Patient with MRN '{mrn_value}' already exists.",
+                            code="duplicate",
+                            location=["identifier"],
                         )
+                    ],
+                    resource,
+                )
         except ValidationError:
             # Re-raise the validation error if duplicate is found
             raise
