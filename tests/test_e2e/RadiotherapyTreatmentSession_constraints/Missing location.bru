@@ -1,0 +1,34 @@
+meta {
+  name: Missing location
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://127.0.0.1:8000/RadiotherapyTreatmentSession
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Encounter",
+    "status": "planned",
+    "serviceType": [
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1287742003",
+            "display": "Radiotherapy (procedure)"
+          }
+        ]
+      }
+    ],
+    "subject": {"reference": "Patient/example-patient-001"}
+  }
+}
+
+settings {
+  encodeUrl: true
+}

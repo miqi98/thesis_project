@@ -13,18 +13,9 @@ from src.rorepo.storage.service_request_store import (
 async def create_course_prescription_logic(resource: RadiotherapyCoursePrescription):
     """Create a new Radiotherapy Course Prescription."""
     id_ = str(uuid.uuid4())
-    # existing = await get_service_request_by_id(id_)
-    """if existing:
-        return JSONResponse(
-            status_code=409, content=operation_outcome("RadiotherapyCoursePrescription already exists", "duplicate")
-        )"""
 
     # Run CodeX constraints via model validation
-    try:
-        validated = RadiotherapyCoursePrescription.model_validate(resource.dict())
-    except Exception:
-        """return JSONResponse(status_code=400, content=operation_outcome(str(e), "invalid"))"""
-
+    validated = RadiotherapyCoursePrescription.model_validate(resource.model_dump())
     validated.id = id_
     await save_service_request(id_, validated)
     return validated
@@ -32,17 +23,8 @@ async def create_course_prescription_logic(resource: RadiotherapyCoursePrescript
 
 async def update_course_prescription_logic(id_: str, resource: RadiotherapyCoursePrescription):
     """Update an existing Radiotherapy Course Prescription."""
-    # existing = await get_service_request_by_id(id_)
-    """if not existing:
-        return JSONResponse(
-            status_code=404, content=operation_outcome("RadiotherapyCoursePrescription not found", "not-found")
-        )"""
-
-    try:
-        validated = RadiotherapyCoursePrescription.model_validate(resource.dict())
-    except Exception:
-        """return JSONResponse(status_code=400, content=operation_outcome(str(e), "invalid"))"""
-
+    # This will raise ValidationError if invalid, which will be caught by the global handler
+    validated = RadiotherapyCoursePrescription.model_validate(resource.model_dump())
     validated.id = id_
     await update_service_request(id_, validated)
     return validated

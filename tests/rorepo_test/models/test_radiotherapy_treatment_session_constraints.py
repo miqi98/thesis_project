@@ -1,8 +1,9 @@
 """Testing the constraints from codex using pytest for RadiotherapyTreatmentSession."""
 
+import copy
 import pytest
+from pydantic import ValidationError
 from rorepo.models.RadiotherapyTreatmentSession_model import RadiotherapyTreatmentSession
-from rorepo.helpers.fhir_utils import ValidationException
 
 
 """
@@ -10,50 +11,121 @@ Tests for radiotherapy treatment session constraints.
 """
 
 
-# -----------------------------
-# SERVICETYPE
-# -----------------------------
-def test_missing_service_type():
-    """Test for the presence of serviceType."""
-    data = {
-        "resourceType": "Encounter",
-        "status": "planned",
-        # Missing serviceType
-        "subject": {"reference": "Patient/example-patient-001"},
-        "location": [{"location": {"reference": "Location/example-location"}}],
-    }
-
-    with pytest.raises(ValidationException) as exc:
-        RadiotherapyTreatmentSession(**data)
-
-    issues = exc.value.issues
-    assert any("serviceType is required" in i.message for i in issues)
-
-
-def test_invalid_service_type():
-    """Test for the correct serviceType."""
-    data = {
-        "resourceType": "Encounter",
-        "status": "planned",
-        "serviceType": [
-            {
+BASE_SESSION = {
+    "resourceType": "Encounter",
+    "class": [
+        {
+            "coding": [
+                {
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                    "code": "AMB",
+                }
+            ]
+        }
+    ],
+    "status": "in-progress",
+    "type": [
+        {
+            "coding": [
+                {
+                    "system": "http://snomed.info/sct",
+                    "code": "108290001",
+                    "display": "Radiotherapy treatment planning",
+                }
+            ]
+        }
+    ],
+    "serviceType": [
+        {
+            "concept": {
                 "coding": [
                     {
                         "system": "http://snomed.info/sct",
-                        "code": "wrong-code",  # Not the radiotherapy code
+                        "code": "127787004",
+                        "display": "Radiotherapy procedure",
                     }
                 ]
             }
-        ],
-        "subject": {"reference": "Patient/example-patient-001"},
-        "location": [{"location": {"reference": "Location/example-location"}}],
-    }
+        }
+    ],
+    "subject": {"reference": "Patient/example-patient-001"},
+    "location": [{"location": {"reference": "Location/example-location"}}],
+}
 
-    with pytest.raises(ValidationException) as exc:
+
+# -----------------------------
+# CLASS
+# -----------------------------
+def test_invalid_class():
+    """Test that class must be AMB or IMP."""
+    data = copy.deepcopy(BASE_SESSION)
+    data["class"][0]["coding"][0]["code"] = "WRONG"
+
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentSession(**data)
 
-    issues = exc.value.issues
-    assert any("serviceType must be Radiotherapy" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("class must be 'AMB' or 'IMP'" in e["msg"] for e in errors)
+
+
+# -----------------------------
+# STATUS
+# -----------------------------
+def test_invalid_status():
+    """Test that status must be in-progress or finished."""
+    data = copy.deepcopy(BASE_SESSION)
+    data["status"] = "planned"
+
+    with pytest.raises(ValidationError) as exc:
+        RadiotherapyTreatmentSession(**data)
+
+    errors = exc.value.errors()
+    assert any("status must be 'in-progress' or 'finished'" in e["msg"] for e in errors)
+
+
+# -----------------------------
+# SUBJECT
+# -----------------------------
+def test_invalid_subject():
+    """Test that subject must reference a Patient."""
+    data = copy.deepcopy(BASE_SESSION)
+    data["subject"]["reference"] = "Practitioner/example-practitioner-001"
+
+    with pytest.raises(ValidationError) as exc:
+        RadiotherapyTreatmentSession(**data)
+
+    errors = exc.value.errors()
+    assert any("subject must reference a Patient" in e["msg"] for e in errors)
+
+
+# -----------------------------
+# TYPE
+# -----------------------------
+def test_missing_type_code():
+    """Test that type must include SNOMED code 108290001."""
+    data = copy.deepcopy(BASE_SESSION)
+    data["type"][0]["coding"][0]["code"] = "wrong-code"
+
+    with pytest.raises(ValidationError) as exc:
+        RadiotherapyTreatmentSession(**data)
+
+    errors = exc.value.errors()
+    assert any("type must include SNOMED code '108290001'" in e["msg"] for e in errors)
+
+
+# -----------------------------
+# SERVICETYPE
+# -----------------------------
+def test_missing_service_type_code():
+    """Test that serviceType must include SNOMED code 127787004."""
+    data = copy.deepcopy(BASE_SESSION)
+    data["serviceType"][0]["concept"]["coding"][0]["code"] = "wrong-code"
+
+    with pytest.raises(ValidationError) as exc:
+        RadiotherapyTreatmentSession(**data)
+
+    errors = exc.value.errors()
+    assert any("serviceType must include SNOMED '127787004'" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -61,131 +133,39 @@ def test_invalid_service_type():
 # -----------------------------
 def test_missing_location():
     """Test for the presence of location."""
-    data = {
-        "resourceType": "Encounter",
-        "status": "planned",
-        "serviceType": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "1287742003",
-                        "display": "Radiotherapy (procedure)",
-                    }
-                ]
-            }
-        ],
-        "subject": {"reference": "Patient/example-patient-001"},
-        # Missing location
-    }
+    data = copy.deepcopy(BASE_SESSION)
+    del data["location"]
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentSession(**data)
 
-    issues = exc.value.issues
-    assert any("location is required" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("location is required" in e["msg"] for e in errors)
 
 
 # -----------------------------
-# IDENTIFIER SYSTEM
+# BASEDON
 # -----------------------------
-def test_invalid_identifier_system():
-    """Test for the correct identifier system."""
-    data = {
-        "resourceType": "Encounter",
-        "status": "planned",
-        "serviceType": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "1287742003",
-                        "display": "Radiotherapy (procedure)",
-                    }
-                ]
-            }
-        ],
-        "subject": {"reference": "Patient/example-patient-001"},
-        "location": [{"location": {"reference": "Location/example-location"}}],
-        "identifier": [
-            {
-                "system": "wrong-system",  # Not urn:dicom:uid
-                "value": "some-value",
-            }
-        ],
-    }
+def test_invalid_basedon_reference():
+    """Test that basedOn must reference RadiotherapyPlannedPhase."""
+    data = copy.deepcopy(BASE_SESSION)
+    data["basedOn"] = [{"reference": "ServiceRequest/wrong-reference"}]
 
-    with pytest.raises(ValidationException) as exc:
+    with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentSession(**data)
 
-    issues = exc.value.issues
-    assert any("identifier.system must be 'urn:dicom:uid'" in i.message for i in issues)
+    errors = exc.value.errors()
+    assert any("basedOn must reference RadiotherapyPlannedPhase" in e["msg"] for e in errors)
 
 
 # -----------------------------
-# RADIOTHERAPY SESSION NUMBER EXTENSION
+# VALID ENCOUNTER
 # -----------------------------
-def test_invalid_radiotherapy_session_number():
-    """Test for the radiotherapySessionNumber extension."""
-    data = {
-        "resourceType": "Encounter",
-        "status": "planned",
-        "serviceType": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "1287742003",
-                        "display": "Radiotherapy (procedure)",
-                    }
-                ]
-            }
-        ],
-        "subject": {"reference": "Patient/example-patient-001"},
-        "location": [{"location": {"reference": "Location/example-location"}}],
-        "extension": [
-            {
-                "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-session-number",
-                "valuePositiveInt": 0,  # Not positive
-            }
-        ],
-    }
+def test_valid_radiotherapy_treatment_session():
+    """Test that a valid radiotherapy treatment session is accepted."""
+    data = copy.deepcopy(BASE_SESSION)
 
-    with pytest.raises(ValidationException) as exc:
-        RadiotherapyTreatmentSession(**data)
-
-    issues = exc.value.issues
-    assert any("radiotherapySessionNumber must be a positive integer" in i.message for i in issues)
-
-
-def test_non_positive_radiotherapy_session_number():
-    """Test for non-positive radiotherapySessionNumber."""
-    data = {
-        "resourceType": "Encounter",
-        "status": "planned",
-        "serviceType": [
-            {
-                "coding": [
-                    {
-                        "system": "http://snomed.info/sct",
-                        "code": "1287742003",
-                        "display": "Radiotherapy (procedure)",
-                    }
-                ]
-            }
-        ],
-        "subject": {"reference": "Patient/example-patient-001"},
-        "location": [{"location": {"reference": "Location/example-location"}}],
-        "extension": [
-            {
-                "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-session-number",
-                "valuePositiveInt": -1,  # Negative
-            }
-        ],
-    }
-
-    with pytest.raises(ValidationException) as exc:
-        RadiotherapyTreatmentSession(**data)
-
-    issues = exc.value.issues
-    assert any("radiotherapySessionNumber must be a positive integer" in i.message for i in issues)
+    # Should not raise any exception
+    session = RadiotherapyTreatmentSession(**data)
+    assert session.status == "in-progress"
+    assert session.subject.reference == "Patient/example-patient-001"

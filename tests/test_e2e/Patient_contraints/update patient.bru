@@ -1,0 +1,38 @@
+meta {
+  name: update patient
+  type: http
+  seq: 2
+}
+
+put {
+  url: http://127.0.0.1:8000/Patient/6e4bcc54-cee2-4490-9852-fbb17c14d3c5
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Patient",
+    "id": "6e4bcc54-cee2-4490-9852-fbb17c14d3c5",
+    "identifier": [
+      {
+        "system": "http://hospital.org/mrn",
+        "value": "12345"
+      }
+    ],
+    "name": [
+      {
+        "family": "Doe",
+        "given": [
+          "John"
+        ]
+      }
+    ],
+    "birthDate": "1990-05-20",
+    "gender": "male"
+  }
+}
+
+settings {
+  encodeUrl: true
+}

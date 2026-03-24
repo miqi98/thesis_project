@@ -1,8 +1,8 @@
 """Radiotherapy Treated Plan model with Codex constraints."""
 
-from pydantic import model_validator
 from fhir.resources.procedure import Procedure
-from rorepo.helpers.fhir_utils import Issue, ValidationException
+from pydantic import ConfigDict, model_validator
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 class RadiotherapyTreatedPlan(Procedure):
@@ -11,6 +11,8 @@ class RadiotherapyTreatedPlan(Procedure):
     This class enforces Codex constraints and can be extended
     with additional logic for slices, extensions, and terminology.
     """
+
+    model_config = ConfigDict(extra="allow")
 
     @classmethod
     def check_codex_constraints(cls, values):
@@ -153,7 +155,7 @@ class RadiotherapyTreatedPlan(Procedure):
             )
 
         if errors:
-            raise ValidationException(errors)
+            raise_validation_error(errors, values)
 
         return values
 

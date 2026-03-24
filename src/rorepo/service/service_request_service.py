@@ -1,7 +1,6 @@
 """ServiceRequest service layer for CRUD operations."""
 
 import uuid
-from rorepo.helpers import fhir_utils
 from rorepo.models.service_request_model import CustomServiceRequest
 from rorepo.storage.service_request_store import (
     get_service_request_by_id,
@@ -10,6 +9,7 @@ from rorepo.storage.service_request_store import (
     delete_service_request,
 )
 from rorepo.storage.tables import PatientTable
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 async def create_service_request_logic(service: CustomServiceRequest):
@@ -21,8 +21,8 @@ async def create_service_request_logic(service: CustomServiceRequest):
     patient_id = ref.split("/")[1]
     existing = await PatientTable.objects().get(PatientTable.id == patient_id)
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue("Referenced Patient does not exist", code="not-found", location=["subject"])]
+        raise_validation_error(
+            [Issue("Referenced Patient does not exist", code="not-found", location=["subject"])], service
         )
 
     return await save_service_request(id_, service)

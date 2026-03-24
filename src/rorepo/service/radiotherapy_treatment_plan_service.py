@@ -1,7 +1,6 @@
 """RadiotherapyTreatmentPlan service layer for CRUD operations."""
 
 import uuid
-from rorepo.helpers import fhir_utils
 from rorepo.models.radiotherapy_treatment_plan_model import RadiotherapyTreatmentPlan
 from rorepo.storage.service_request_store import (
     get_service_request_by_id,
@@ -11,6 +10,7 @@ from rorepo.storage.service_request_store import (
     get_service_requests_by_identifier,
 )
 from rorepo.storage.tables import PatientTable
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 async def create_radiotherapy_treatment_plan_logic(plan: RadiotherapyTreatmentPlan):
@@ -21,8 +21,8 @@ async def create_radiotherapy_treatment_plan_logic(plan: RadiotherapyTreatmentPl
     patient_id = ref.split("/")[1]
     existing = await PatientTable.objects().get(PatientTable.id == patient_id)
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue("Referenced Patient does not exist", code="not-found", location=["subject"])]
+        raise_validation_error(
+            [Issue("Referenced Patient does not exist", code="not-found", location=["subject"])], plan
         )
 
     return await save_service_request(id_, plan)

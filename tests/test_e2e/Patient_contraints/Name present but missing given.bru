@@ -1,0 +1,35 @@
+meta {
+  name: Name present but missing given
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://127.0.0.1:8000/Patient
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Patient",
+    "identifier": [
+      {
+        "system": "http://hospital.org/mrn",
+        "value": "12345"
+      }
+    ],
+    "name": [
+      {
+        "family": "Doe"
+      }
+    ],
+    "birthDate": "1990-05-20",
+    "gender": "male"
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+

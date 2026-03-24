@@ -3,7 +3,7 @@
 import json
 from rorepo.storage.tables import AppointmentTable
 from rorepo.models.Appointment_model import CustomAppointment
-from rorepo.helpers import fhir_utils
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 async def save_appointment(id_: str, resource: CustomAppointment):
@@ -32,9 +32,8 @@ async def update_appointment(id_: str, resource: CustomAppointment):
     """Update an existing appointment in the database."""
     existing = await check_appointment(id_)
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue(message="Appointment not found", code="not-found")], status_code=404
-        )
+        raise_validation_error([Issue(message="Appointment not found", code="not-found")], id_)
+
     await (
         AppointmentTable.update(
             {
@@ -56,9 +55,7 @@ async def delete_appointment(id_: str):
     """Delete an appointment from the database."""
     existing = await check_appointment(id_)
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue(message="Appointment not found", code="not-found")], status_code=404
-        )
+        raise_validation_error([Issue(message="Appointment not found", code="not-found")], id_)
 
     await AppointmentTable.delete().where(AppointmentTable.id == id_).run()
     return None, 204
@@ -68,9 +65,7 @@ async def read_appointment(id_: str):
     """To read the appointment simply."""
     existing = await AppointmentTable.select().where(AppointmentTable.id == id_).first()
     if not existing:
-        raise fhir_utils.ValidationException(
-            [fhir_utils.Issue(message="Appointment not found", code="not-found")], status_code=404
-        )
+        raise_validation_error([Issue(message="Appointment not found", code="not-found")], id_)
 
     # If existing is a dict
     if isinstance(existing, dict):

@@ -2,7 +2,7 @@
 
 from fhir.resources.appointment import Appointment as FhirAppointment
 from pydantic import model_validator
-from rorepo.helpers.fhir_utils import Issue, ValidationException
+from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 # Custom subclass of FHIR Appointment
@@ -80,6 +80,6 @@ class CustomAppointment(FhirAppointment):
                 )
             )
         if errors:
-            raise ValidationException(errors)
+            raise_validation_error(errors, values)
 
         return values
