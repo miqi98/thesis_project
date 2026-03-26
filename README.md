@@ -51,11 +51,8 @@ SMRTup is designed to provide a practical environment for experimenting with the
 3. Prepare the database:
 
    ```bash
-   # Create the database directory (if it does not exist)
-   mkdir -p database
-
    # Run Piccolo migrations
-   python run_migrations.py
+   poetry run python run_migrations.py
    ```
 
    This detects schema changes in `src/rorepo/storage/tables.py`, generates migration files in `src/rorepo/storage/piccolo_migrations`, and applies pending migrations to the SQLite database at `database/rorepo.sqlite`.
