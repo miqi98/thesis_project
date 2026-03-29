@@ -68,6 +68,7 @@ src/rorepo/storage/piccolo_migrations/*
 src/rorepo/core/piccolo_migrations/*.py
 src/rorepo/intressants
 testbase_env
+database
 
 __pycache__/
 *.pyc
