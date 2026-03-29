@@ -24,10 +24,10 @@ def test_missing_identifier():
     assert any("identifier" in str(e["loc"]) for e in errors)
 
 
-def test_identifier_wrong_system():
-    """Test validation fails when identifier system is incorrect."""
+def test_identifier_missing_system():
+    """Test validation fails when identifier system is missing."""
     data = {
-        "identifier": [{"system": "http://wrong.system.org", "value": "123"}],
+        "identifier": [{"value": "123"}],  # Missing system
         "name": [{"family": "Doe", "given": ["John"]}],
         "birthDate": "1990-01-01",
         "gender": "male",
