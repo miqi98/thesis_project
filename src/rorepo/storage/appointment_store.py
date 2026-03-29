@@ -2,20 +2,31 @@
 
 import json
 from rorepo.storage.tables import AppointmentTable
-from rorepo.models.Appointment_model import CustomAppointment
+from rorepo.models.Appointment_model import SMRTAppointment
 from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
-async def save_appointment(id_: str, resource: CustomAppointment):
+async def save_appointment(id_: str, resource: SMRTAppointment):
     """Persist a new appointment in the database."""
     resource.id = id_
+
+    patient_ref = None
+    device_ref = None
+    if resource.participant:
+        for p in resource.participant:
+            if p.actor and getattr(p.actor, "reference", "").startswith("Patient/"):
+                patient_ref = p.actor.reference
+            elif p.actor and getattr(p.actor, "reference", "").startswith("Device/"):
+                device_ref = p.actor.reference
+
     await AppointmentTable(
         id=id_,
         data=resource.model_dump_json(),
         status=resource.status,
         start=str(resource.start) if resource.start else None,
         end=str(resource.end) if resource.end else None,
-        patient_ref=resource.participant[0].actor.reference if resource.participant else None,
+        patient_ref=patient_ref,
+        device_ref=device_ref,
     ).save()
     return resource, 201
 
@@ -28,11 +39,16 @@ async def check_appointment(id_: str):
     return existing
 
 
-async def update_appointment(id_: str, resource: CustomAppointment):
+async def update_appointment(id_: str, resource: SMRTAppointment):
     """Update an existing appointment in the database."""
-    existing = await check_appointment(id_)
-    if not existing:
-        raise_validation_error([Issue(message="Appointment not found", code="not-found")], id_)
+    patient_ref = None
+    device_ref = None
+    if resource.participant:
+        for p in resource.participant:
+            if p.actor and getattr(p.actor, "reference", "").startswith("Patient/"):
+                patient_ref = p.actor.reference
+            elif p.actor and getattr(p.actor, "reference", "").startswith("Device/"):
+                device_ref = p.actor.reference
 
     await (
         AppointmentTable.update(
@@ -41,7 +57,8 @@ async def update_appointment(id_: str, resource: CustomAppointment):
                 AppointmentTable.status: resource.status,
                 AppointmentTable.start: str(resource.start) if resource.start else None,
                 AppointmentTable.end: str(resource.end) if resource.end else None,
-                AppointmentTable.patient_ref: resource.participant[0].actor.reference if resource.participant else None,
+                AppointmentTable.patient_ref: patient_ref,
+                AppointmentTable.device_ref: device_ref,
             }
         )
         .where(AppointmentTable.id == id_)

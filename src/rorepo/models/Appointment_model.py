@@ -6,11 +6,11 @@ from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
 # Custom subclass of FHIR Appointment
-class CustomAppointment(FhirAppointment):
+class SMRTAppointment(FhirAppointment):
     """Custom appointment model with CodeX RT constraints."""
 
     @model_validator(mode="before")
-    def check_required_fields(cls, values):
+    def check_smrt_constraint(cls, values):
         """Validate required fields: status, participant, start/end."""
         allowed_status = ["booked", "arrived", "fulfilled", "cancelled"]  # List of status value allowed by codex
 
@@ -34,31 +34,34 @@ class CustomAppointment(FhirAppointment):
             errors.append(
                 Issue(message="Appointment.participent  is required", code="required", location=["participant"])
             )
-        else:  # Must include a Patient participant
+        else:
             patient_present = False
+            device_present = False
+
             for p in participant:
-                # Handle both dict (initial parsing) and Pydantic model (assignment validation)
+                # dict or Pydantic model
                 if isinstance(p, dict):
                     actor = p.get("actor", {})
-                    reference = (
-                        actor.get("reference", "") if isinstance(actor, dict) else getattr(actor, "reference", "")
-                    )
+                    reference = actor.get("reference", "") if isinstance(actor, dict) else ""
                 else:
-                    # Pydantic model object
                     actor = getattr(p, "actor", None)
                     reference = getattr(actor, "reference", "") if actor else ""
 
-                if reference and reference.startswith("Patient/"):
+                if reference.startswith("Patient/"):
                     patient_present = True
-                    break
+                elif reference.startswith("Device/"):
+                    device_present = True
 
             if not patient_present:
                 errors.append(
                     Issue(
-                        message="Appointment must include a Patient participant",
-                        code="required",
-                        location=["participant"],
+                        message="Appointment must include a Patient participant.", code="required", location=["actor"]
                     )
+                )
+
+            if not device_present:
+                errors.append(
+                    Issue(message="Appointment must include a device participant.", code="required", location=["actor"])
                 )
 
         start = values.get("start")
