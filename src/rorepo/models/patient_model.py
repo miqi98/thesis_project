@@ -5,7 +5,7 @@ of the full US Core Patient constraints. The implemented constraints reflect
 what is considered necessary for the SMRT use case.
 
 Implemented constraints:
-- Patient.identifier (required, must include an MRN with system 'http://hospital.org/mrn')
+- Patient.identifier (required, must include an identifier with a system and a value)
 - Patient.name with family and given (required)
 - Patient.birthDate (required, must be valid date format, cannot be in future)
 - Patient.gender (required, must be 'male' or 'female')
@@ -38,8 +38,8 @@ class USCorePatient(FhirPatient):
     def check_uscore_constraints(cls, values):
         """Validate US Core Patient constraints (partial implementation).
 
-        This includes validation of the required Identifier slice (MRN), which
-        must contain a system of 'http://hospital.org/mrn' and a value.
+        This includes validation of the required Identifier, which
+        must contain a system and a value.
 
         Args:
             values (dict): The dictionary of fields to validate.
@@ -68,16 +68,13 @@ class USCorePatient(FhirPatient):
                     sys_val = getattr(ident, "system", None)
                     val_val = getattr(ident, "value", None)
 
-                if sys_val == "http://hospital.org/mrn" and val_val:
+                if sys_val and val_val:
                     has_valid_identifier = True
                     break
             if not has_valid_identifier:
                 issues.append(
                     Issue(
-                        message=(
-                            "Patient must have at least one MRN identifier with system "
-                            "'http://hospital.org/mrn' and a value."
-                        ),
+                        message="Patient must have at an identifier with system  and a value.",
                         code="invalid",
                         location=["identifier"],
                     )

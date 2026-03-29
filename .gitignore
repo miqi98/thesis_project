@@ -61,21 +61,12 @@ scratch/
 site/
 
 # Local database file
-src/rorepo/database
+database/
 
 # Ignore Piccolo migrations
 src/rorepo/storage/piccolo_migrations/*
-src/rorepo/core/piccolo_migrations/*.py
-src/rorepo/intressants
-testbase_env
 
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.env
-.venv
-venv/
-ENV/
-env/
+# Project specific
+src/rorepo/intressants/
+testbase_env/
 TODO.md
