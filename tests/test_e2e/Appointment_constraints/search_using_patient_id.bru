@@ -1,0 +1,20 @@
+meta {
+  name: search using patient id
+  type: http
+  seq: 13
+}
+
+get {
+  url: http://127.0.0.1:8000/Appointment?patient=83cbf354-d38c-4cf2-8840-265c7b8a1b32
+  body: none
+  auth: inherit
+}
+
+params:query {
+  patient: 83cbf354-d38c-4cf2-8840-265c7b8a1b32
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

@@ -1,0 +1,16 @@
+meta {
+  name: search appointment by id
+  type: http
+  seq: 16
+}
+
+get {
+  url: http://127.0.0.1:8000/Appointment/54de2173-eb7f-4a56-bc6a-b1883379be4b
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

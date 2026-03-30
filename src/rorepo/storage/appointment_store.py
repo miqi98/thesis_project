@@ -2,7 +2,7 @@
 
 import json
 from rorepo.storage.tables import AppointmentTable
-from rorepo.models.appointment_model import SMRTAppointment
+from rorepo.models.Appointment_model import SMRTAppointment
 from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 
 
