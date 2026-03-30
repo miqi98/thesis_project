@@ -5,7 +5,7 @@ Includes OperationOutcome generation and validation error handling.
 
 import uuid
 from pydantic import ValidationError
-from rorepo.models.Appointment_model import SMRTAppointment
+from rorepo.models.appointment_model import SMRTAppointment
 from rorepo.storage import appointment_store
 from rorepo.storage.tables import PatientTable, AppointmentTable
 from rorepo.helpers.fhir_utils import Issue, raise_validation_error
