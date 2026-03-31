@@ -32,8 +32,8 @@ class CustomServiceRequest(ServiceRequest):
             )
         intent = values.get("intent")
 
-        # If intent is 'plan', delegate validation to RadiotherapyTreatmentPlan
-        if intent == "plan":
+        # If intent is 'filler-order', delegate validation to RadiotherapyTreatmentPlan
+        if intent == "filler-order":
             from rorepo.models.radiotherapy_treatment_plan_model import RadiotherapyTreatmentPlan
 
             return RadiotherapyTreatmentPlan.check_codex_constraints(values)

@@ -40,7 +40,7 @@ BASE_PLAN = {
         {"use": "official", "system": "http://hospital.org/identifiers/plan-official", "value": "12345"},
     ],
     "status": "active",
-    "intent": "plan",
+    "intent": "filler-order",
     "category": [{"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}],
     "code": {
         "concept": {
@@ -72,16 +72,16 @@ def test_missing_codex_profile():
 # -----------------------------
 # INTENT
 # -----------------------------
-def test_invalid_intent_not_plan():
-    """Test for the right intent."""
+def test_invalid_intent_not_filler_order():
+    """Test that an intent other than 'filler-order' fails validation."""
     data = copy.deepcopy(BASE_PLAN)
-    data["intent"] = "order"
+    data["intent"] = "plan"  # This is the incorrect value mentioned by the teacher
 
     with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentPlan(**data)
 
     errors = exc.value.errors()
-    assert any("intent must be 'plan'" in e["msg"] for e in errors)
+    assert any("intent must be 'filler-order'" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -97,6 +97,22 @@ def test_invalid_status():
 
     errors = exc.value.errors()
     assert any("status must be one of" in e["msg"] for e in errors)
+
+
+# -----------------------------
+# CODE
+# -----------------------------
+def test_missing_code_concept_details():
+    """Test that code.concept.coding requires system, code, and display."""
+    data = copy.deepcopy(BASE_PLAN)
+    # Remove the 'display' from the coding to trigger the validation error
+    del data["code"]["concept"]["coding"][0]["display"]
+
+    with pytest.raises(ValidationError) as exc:
+        RadiotherapyTreatmentPlan(**data)
+
+    errors = exc.value.errors()
+    assert any("code.concept.coding.display is required" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -205,8 +221,9 @@ def test_missing_identifier_slices():
 def test_valid_radiotherapy_treatment_plan():
     """Test that a fully valid radiotherapy treatment plan is accepted."""
     data = copy.deepcopy(BASE_PLAN)
+    data["intent"] = "filler-order"  # Correct intent for CodeX RT
 
     # Should not raise any exception
     plan = RadiotherapyTreatmentPlan(**data)
-    assert plan.intent == "plan"
+    assert plan.intent == "filler-order"
     assert plan.status == "active"
