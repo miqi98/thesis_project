@@ -34,13 +34,13 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
             return get_field(ext, "url")
 
         # ---------------------------------------------------------------------
-        # 0. intent must be 'plan'
+        # 0. intent must be 'filler-order'
         # ---------------------------------------------------------------------
         intent = values.get("intent")
-        if intent != "plan":
+        if intent != "filler-order":
             errors.append(
                 Issue(
-                    message="CodeX constraint: intent must be 'plan' for RadiotherapyTreatmentPlan",
+                    message="CodeX constraint: intent must be 'filler-order' for RadiotherapyTreatmentPlan",
                     code="invalid",
                     location=["intent"],
                 )
