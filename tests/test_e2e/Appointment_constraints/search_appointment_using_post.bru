@@ -1,0 +1,24 @@
+meta {
+  name: search_appointment_using_post
+  type: http
+  seq: 9
+}
+
+post {
+  url: http://127.0.0.1:8000/Appointment/_search
+  body: formUrlEncoded
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:form-urlencoded {
+  patient: Patient/0fe79447-dc64-483d-94b8-8a3a19e5ac47
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

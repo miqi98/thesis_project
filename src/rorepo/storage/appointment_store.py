@@ -68,14 +68,13 @@ async def update_appointment(id_: str, resource: SMRTAppointment):
     return resource
 
 
-async def delete_appointment(id_: str):
+async def delete_appointment(id_: str) -> None:
     """Delete an appointment from the database."""
     existing = await check_appointment(id_)
     if not existing:
         raise_validation_error([Issue(message="Appointment not found", code="not-found")], id_)
 
     await AppointmentTable.delete().where(AppointmentTable.id == id_).run()
-    return None, 204
 
 
 async def read_appointment(id_: str):
@@ -90,3 +89,14 @@ async def read_appointment(id_: str):
 
     # If existing is a row object
     return json.loads(existing.data)
+
+
+async def search_appointments_by_patient(patient_id: str):
+    """Retrieve all appointments for a specific patient."""
+    # Ensure we are querying the exact reference string stored in the database
+    patient_ref = f"Patient/{patient_id}" if not patient_id.startswith("Patient/") else patient_id
+
+    records = await AppointmentTable.select().where(AppointmentTable.patient_ref == patient_ref)
+
+    # Return the parsed JSON data for each record found
+    return [json.loads(record["data"]) if isinstance(record, dict) else json.loads(record.data) for record in records]
