@@ -7,8 +7,9 @@ import uuid
 from pydantic import ValidationError
 from rorepo.models.Appointment_model import SMRTAppointment
 from rorepo.storage import appointment_store
-from rorepo.storage.tables import PatientTable, AppointmentTable
+from rorepo.storage.tables import AppointmentTable
 from rorepo.helpers.fhir_utils import Issue, raise_validation_error
+from rorepo.service import patient_service
 
 
 async def _ensure_device_availability(resource: SMRTAppointment, appointment_id: str | None = None):
@@ -63,12 +64,12 @@ async def create_appointment(resource: SMRTAppointment):
             break
 
     try:
+        # The SMRTAppointment model validator ensures a patient participant exists,
+        # so patient_id should not be None here.
         if patient_id:
-            existing = await PatientTable.objects().get(PatientTable.id == patient_id)
-            if not existing:
-                raise_validation_error(
-                    [Issue("Referenced Patient does not exist", code="not-found", location=["participant"])], resource
-                )
+            # Use the patient service to validate existence.
+            # This will raise a validation error resulting in an OperationOutcome if not found.
+            await patient_service.read_patient(patient_id)
 
         await _ensure_device_availability(resource)
         await appointment_store.save_appointment(id_, resource)
@@ -118,14 +119,30 @@ async def read_appointment(id_: str):
         )
 
 
-async def delete_appointment(id_: str):
+async def delete_appointment(id_: str) -> None:
     """Delete an appointment by ID."""
     try:
-        deleted = await appointment_store.delete_appointment(id_)
-        return deleted
+        await appointment_store.delete_appointment(id_)
+        # Explicitly return None to satisfy mypy's strict checking for functions
+        # with a `-> None` return type hint.
+        return None
     except ValidationError:
         raise
     except Exception as e:
         raise_validation_error(
             [Issue(message=f"Database error on delete: {e}", code="processing", location=[f"Appointment/{id_}"])], id_
         )
+
+
+async def search_appointments(patient: str) -> list:
+    """Search appointments by patient reference and return a list of matching resources."""
+    payloads: list = []
+    try:
+        # Extract ID if a full reference like 'Patient/123' was provided, and strip quotes
+        patient_id = patient.replace("Patient/", "").strip("'").strip('"')
+        payloads = await appointment_store.search_appointments_by_patient(patient_id)
+    except Exception as e:
+        raise_validation_error(
+            [Issue(message=f"Database error on search: {e}", code="processing", location=["Appointment"])], patient
+        )
+    return payloads
