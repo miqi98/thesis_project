@@ -13,6 +13,9 @@ async def get_service_request_by_id(id_: str):
     if not existing:
         raise_validation_error([Issue("ServiceRequest not found", code="not-found")], id_)
 
+    # Piccolo select() returns dictionaries by default
+    if isinstance(existing, dict):
+        return json.loads(existing["data"])
     return json.loads(existing.data)
 
 

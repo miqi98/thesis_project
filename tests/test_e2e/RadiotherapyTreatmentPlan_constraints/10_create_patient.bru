@@ -1,0 +1,41 @@
+meta {
+  name: 10_create_patient
+  type: http
+  seq: 10
+}
+
+post {
+  url: http://127.0.0.1:8000/Patient
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Patient",
+    "identifier": [
+      {
+        "system": "http://hospital.org/mrn",
+        "value": "MRN-PLAN-E2E-TEST"
+      }
+    ],
+    "name": [
+      {
+        "family": "Test",
+        "given": [
+          "Plan-E2E"
+        ]
+      }
+    ],
+    "gender": "male",
+    "birthDate": "1980-01-01"
+  }
+}
+
+vars:post-response {
+  patient_id: res.body.id
+}
+
+assert {
+  res.status: eq 200
+}
