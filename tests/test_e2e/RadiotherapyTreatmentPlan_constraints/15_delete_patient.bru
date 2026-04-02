@@ -1,0 +1,20 @@
+meta {
+  name: 15_delete_patient
+  type: http
+  seq: 14
+}
+
+delete {
+  url: http://127.0.0.1:8000/Patient/{{patient_id}}
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: in [200, 204]
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

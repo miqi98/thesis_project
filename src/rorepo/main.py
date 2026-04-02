@@ -104,6 +104,10 @@ async def generic_exception_handler(request: Request, exc: Exception):
 # Include routers
 app.include_router(patient.router, prefix="/Patient", tags=["Patient"])
 app.include_router(service_request.router, prefix="/ServiceRequest", tags=["ServiceRequest"])
+
+# NOTE: RadiotherapyTreatmentPlan inherits from ServiceRequest. It reuses the ServiceRequest
+# API router, and storage layer. Even though a separate database table
+# (RadiotherapyTreatmentPlanTable) is defined, the operations currently route through ServiceRequest.
 app.include_router(service_request.router, prefix="/Radiotherapytreatmentplan", tags=["Radiotherapytreatmentplan"])
 app.include_router(appointment.router, prefix="/Appointment", tags=["Appointment"])
 app.include_router(

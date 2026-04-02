@@ -30,13 +30,6 @@ class CustomServiceRequest(ServiceRequest):
                     location=["intent"],
                 )
             )
-        intent = values.get("intent")
-
-        # If intent is 'plan', delegate validation to RadiotherapyTreatmentPlan
-        if intent == "plan":
-            from rorepo.models.radiotherapy_treatment_plan_model import RadiotherapyTreatmentPlan
-
-            return RadiotherapyTreatmentPlan.check_codex_constraints(values)
 
         allowed_status = ["draft", "active", "on-hold", "revoked", "completed", "entered-in-error", "unknown"]
 
@@ -102,5 +95,12 @@ class CustomServiceRequest(ServiceRequest):
                 )
         if errors:
             raise_validation_error(errors, values)
+
+        # If intent is 'plan', delegate validation to RadiotherapyTreatmentPlan
+        intent = values.get("intent")
+        if intent == "plan":
+            from rorepo.models.radiotherapy_treatment_plan_model import RadiotherapyTreatmentPlan
+
+            return RadiotherapyTreatmentPlan.check_codex_constraints(values)
 
         return values

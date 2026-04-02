@@ -66,7 +66,12 @@ class RadiotherapyTreatedPlanTable(Table):
 
 
 class RadiotherapyTreatmentPlanTable(Table):
-    """Stores RadiotherapyTreatmentPlan resources with FHIR-compliant structure."""
+    """Stores RadiotherapyTreatmentPlan resources with FHIR-compliant structure.
+
+    NOTE: Although this separate table exists, the RadiotherapyTreatmentPlan API
+    currently reuses the ServiceRequest storage layer and writes to RadiotherapyTreatmentPlanTable
+    due to model inheritance.
+    """
 
     id = UUID(primary_key=True)  # FHIR resource ID
     status = Varchar(length=50, index=True, null=True)  # active, completed, etc.
