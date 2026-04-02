@@ -58,15 +58,13 @@ BASE_PLAN = {
 # META.PROFILE
 # -----------------------------
 def test_missing_codex_profile():
-    """Test for the presence of META.profile."""
+    """Test that missing META.profile does NOT fail validation (it is a SHOULD, not a SHALL)."""
     data = copy.deepcopy(BASE_PLAN)
     del data["meta"]["profile"]
 
-    with pytest.raises(ValidationError) as exc:
-        RadiotherapyTreatmentPlan(**data)
-
-    errors = exc.value.errors()
-    assert any("meta.profile" in e["msg"] for e in errors)
+    # Should NOT raise a ValidationError, as meta.profile is not strictly required
+    plan = RadiotherapyTreatmentPlan(**data)
+    assert plan.meta is None or plan.meta.profile is None
 
 
 # -----------------------------
@@ -100,6 +98,41 @@ def test_invalid_status():
 
 
 # -----------------------------
+# CODE
+# -----------------------------
+def test_missing_code_concept_details():
+    """Test that code.concept.coding requires system, code, and display."""
+    data = copy.deepcopy(BASE_PLAN)
+    # Remove the 'display' from the coding to trigger the validation error
+    del data["code"]["concept"]["coding"][0]["display"]
+
+    with pytest.raises(ValidationError) as exc:
+        RadiotherapyTreatmentPlan(**data)
+
+    errors = exc.value.errors()
+    assert any("code.concept.coding.display is required" in e["msg"] for e in errors)
+
+
+def test_code_concept_missing_system_and_code():
+    """Test that missing system or code in code.concept.coding raises validation error."""
+    data_sys = copy.deepcopy(BASE_PLAN)
+    del data_sys["code"]["concept"]["coding"][0]["system"]
+
+    with pytest.raises(ValidationError) as exc_sys:
+        RadiotherapyTreatmentPlan(**data_sys)
+
+    assert any("code.concept.coding.system is required" in e["msg"] for e in exc_sys.value.errors())
+
+    data_code = copy.deepcopy(BASE_PLAN)
+    del data_code["code"]["concept"]["coding"][0]["code"]
+
+    with pytest.raises(ValidationError) as exc_code:
+        RadiotherapyTreatmentPlan(**data_code)
+
+    assert any("code.concept.coding.code is required" in e["msg"] for e in exc_code.value.errors())
+
+
+# -----------------------------
 # CATEGORY
 # -----------------------------
 def test_missing_treatment_plan_category():
@@ -129,6 +162,20 @@ def test_missing_modality_extension():
     assert any("modality extension is required" in e["msg"] for e in errors)
 
 
+def test_modality_extension_missing_coding_details():
+    """Test that missing system, code, or display in modality coding raises validation error."""
+    data = copy.deepcopy(BASE_PLAN)
+    for ext in data["extension"]:
+        if "codexrt-radiotherapy-modality" in ext["url"]:
+            del ext["valueCodeableConcept"]["coding"][0]["system"]
+
+    with pytest.raises(ValidationError) as exc:
+        RadiotherapyTreatmentPlan(**data)
+
+    errors = exc.value.errors()
+    assert any("Modality coding.system is required" in e["msg"] for e in errors)
+
+
 def test_missing_fractions_planned():
     """Test for the presence of fractions-planned extension."""
     data = copy.deepcopy(BASE_PLAN)
@@ -139,6 +186,20 @@ def test_missing_fractions_planned():
 
     errors = exc.value.errors()
     assert any("radiotherapy-fractions-planned" in e["msg"] for e in errors)
+
+
+def test_fractions_planned_invalid_value():
+    """Test that fractions-planned <= 0 raises validation error."""
+    data = copy.deepcopy(BASE_PLAN)
+    for ext in data["extension"]:
+        if "codexrt-radiotherapy-fractions-planned" in ext["url"]:
+            ext["valuePositiveInt"] = 0
+
+    with pytest.raises(ValidationError) as exc:
+        RadiotherapyTreatmentPlan(**data)
+
+    errors = exc.value.errors()
+    assert any("radiotherapy-fractions-planned must be a positive integer" in e["msg"] for e in errors)
 
 
 # -----------------------------
@@ -197,6 +258,22 @@ def test_missing_identifier_slices():
     errors = exc.value.errors()
     assert any("displayName slice" in e["msg"] for e in errors)
     assert any("official slice" in e["msg"] for e in errors)
+
+
+def test_identifier_missing_system_or_value():
+    """Test that missing system or value in usual/official identifiers raises validation error."""
+    data = copy.deepcopy(BASE_PLAN)
+    # Remove system from the 'usual' identifier
+    del data["identifier"][0]["system"]
+    # Remove value from the 'official' identifier
+    del data["identifier"][1]["value"]
+
+    with pytest.raises(ValidationError) as exc:
+        RadiotherapyTreatmentPlan(**data)
+
+    errors = exc.value.errors()
+    assert any("Identifier:displayName must have system" in e["msg"] for e in errors)
+    assert any("Identifier:official must have value" in e["msg"] for e in errors)
 
 
 # -----------------------------

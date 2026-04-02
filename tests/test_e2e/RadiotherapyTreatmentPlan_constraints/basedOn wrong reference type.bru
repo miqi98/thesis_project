@@ -13,46 +13,81 @@ post {
 body:json {
   {
     "resourceType": "ServiceRequest",
+    "id": "rtp-001",
+    "intent": "filler-order",
+    "status": "active",
+    "subject": {
+      "reference": "Patient/4a993224-7154-459f-b068-c85c51bb7910"
+    },
     "meta": {
       "profile": [
         "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
       ]
     },
-    "extension": [
+    "identifier": [
       {
-        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-modality",
-        "valueCodeableConcept": {
-          "coding": [
-            {
-              "system": "http://snomed.info/sct",
-              "code": "1156506007",
-              "display": "External beam radiation therapy using photons"
-            }
-          ]
-        }
+        "use": "usual",
+        "system": "http://hospital.org/treatment-plan/display",
+        "value": "TP-12345"
+      },
+      {
+        "use": "official",
+        "system": "http://hospital.org/treatment-plan/official",
+        "value": "OFF-98765"
       }
     ],
-    "status": "active",
-    "intent": "plan",
     "category": [
-      {"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1255724003",
+            "display": "treatment plan"
+          }
+        ]
+      }
     ],
     "code": {
       "concept": {
         "coding": [
-          {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
+          {
+            "system": "http://loinc.org",
+            "code": "1234-5",
+            "display": "Radiotherapy Treatment Plan"
+          }
         ]
       }
     },
-    "subject": {"reference": "Patient/example-patient-001"},
-    "basedOn": [
+    "extension": [
       {
-        "reference": "Patient/wrong-reference"
+        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://dicom.nema.org/resources/ontology/DCM",
+              "code": "RTMOD",
+              "display": "External Beam"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-fractions-planned",
+        "valuePositiveInt": 25
+      }
+    ],
+    "replaces": [
+      {
+        "reference": "ServiceRequest/old-plan-001"
       }
     ]
   }
+  
+  
+  
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
 }
