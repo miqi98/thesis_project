@@ -1,0 +1,20 @@
+meta {
+  name: 15_delete_appointment
+  type: http
+  seq: 15
+}
+
+delete {
+  url: http://127.0.0.1:8000/Appointment/{{appointment_id}}
+  body: file
+  auth: inherit
+}
+
+assert {
+  res.status: eq 204
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

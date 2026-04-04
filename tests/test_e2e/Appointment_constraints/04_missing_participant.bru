@@ -1,7 +1,7 @@
 meta {
-  name: Invalid status
+  name: 04_missing_participant
   type: http
-  seq: 2
+  seq: 4
 }
 
 post {
@@ -13,18 +13,16 @@ post {
 body:json {
   {
     "resourceType": "Appointment",
-    "status": "invalid-status",
-    "participant": [
-      {
-        "actor": {
-          "reference": "Patient/example-patient-001"
-        },
-        "status": "accepted"
-      }
-    ],
+    "status": "booked",
     "start": "2023-10-01T10:00:00Z",
     "end": "2023-10-01T11:00:00Z"
   }
+}
+
+assert {
+  res.status: eq 422
+  res.body.resourceType: eq "OperationOutcome"
+  res.body.issue[0].details.text: contains  Appointment.participent  is required
 }
 
 settings {

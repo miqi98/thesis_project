@@ -1,7 +1,7 @@
 meta {
-  name: search_appointment_using_post
+  name: 14_search_appointment_using_post
   type: http
-  seq: 9
+  seq: 14
 }
 
 post {
@@ -15,7 +15,12 @@ headers {
 }
 
 body:form-urlencoded {
-  patient: Patient/0fe79447-dc64-483d-94b8-8a3a19e5ac47
+  patient: Patient/{{patient_id}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
 }
 
 settings {

@@ -1,0 +1,44 @@
+meta {
+  name: 08_missing_device
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://127.0.0.1:8000/Appointment
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "status": "booked",
+    "participant": [
+      {
+        "actor": {
+          "reference": "Patient/{{patient_id}}",
+          "display": "Referenced Patient"
+        },
+        "status": "accepted"
+      },
+      {
+        "status": "accepted"
+      }
+    ],
+    "start": "2025-04-02T09:00:00Z",
+    "end": "2025-04-02T09:30:00Z",
+    "description": "Radiotherapy planning session"
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.resourceType: eq "OperationOutcome"
+  res.body.issue[0].details.text: contains "device"
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
