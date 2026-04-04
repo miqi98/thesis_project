@@ -24,6 +24,7 @@ class ServiceRequestTable(Table):
     code = Varchar(length=100, index=True, null=True)  # optional searchable field
     status = Varchar(length=50, index=True, null=True)  # optional searchable field
     patient_ref = Varchar(null=True)
+    based_on_ref = Varchar(length=100, index=True, null=True)  # reference to basedOn ServiceRequest
     data = JSON()  # Full ServiceRequest resource as JSON
 
 

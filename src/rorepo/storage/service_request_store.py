@@ -6,6 +6,12 @@ from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 import json
 
 
+async def check_service_request_exists(id_: str) -> bool:
+    """Check if a ServiceRequest exists in the database by ID."""
+    existing = await ServiceRequestTable.select().where(ServiceRequestTable.id == id_).first()
+    return existing is not None
+
+
 async def get_service_request_by_id(id_: str):
     """Retrieve a ServiceRequest by ID from the database."""
     existing = await ServiceRequestTable.select().where(ServiceRequestTable.id == id_).first()
@@ -34,8 +40,24 @@ async def save_service_request(id_: str, resource: CustomServiceRequest):
 
     status_value = resource.status if resource.status else None
 
+    # Extract basedOn reference
+    based_on_ref = None
+    if resource.basedOn and len(resource.basedOn) > 0:
+        ref = (
+            resource.basedOn[0].get("reference")
+            if isinstance(resource.basedOn[0], dict)
+            else getattr(resource.basedOn[0], "reference", None)
+        )
+        if ref and ref.startswith("ServiceRequest/"):
+            based_on_ref = ref.replace("ServiceRequest/", "")
+
     await ServiceRequestTable(
-        id=id_, code=code_value, status=status_value, patient_ref=patient_ref, data=resource.model_dump_json()
+        id=id_,
+        code=code_value,
+        status=status_value,
+        patient_ref=patient_ref,
+        based_on_ref=based_on_ref,
+        data=resource.model_dump_json(),
     ).save()
 
     # FHIR: POST must return 201 Created
@@ -53,9 +75,24 @@ async def update_service_request(id_: str, resource: CustomServiceRequest):
     if resource.subject and resource.subject.reference:
         patient_ref = resource.subject.reference.replace("Patient/", "")
 
+    # Extract basedOn reference
+    based_on_ref = None
+    if resource.basedOn and len(resource.basedOn) > 0:
+        ref = (
+            resource.basedOn[0].get("reference")
+            if isinstance(resource.basedOn[0], dict)
+            else getattr(resource.basedOn[0], "reference", None)
+        )
+        if ref and ref.startswith("ServiceRequest/"):
+            based_on_ref = ref.replace("ServiceRequest/", "")
+
     await (
         ServiceRequestTable.update(
-            {ServiceRequestTable.data: resource.model_dump_json(), ServiceRequestTable.patient_ref: patient_ref}
+            {
+                ServiceRequestTable.data: resource.model_dump_json(),
+                ServiceRequestTable.patient_ref: patient_ref,
+                ServiceRequestTable.based_on_ref: based_on_ref,
+            }
         )
         .where(ServiceRequestTable.id == id_)
         .run()
@@ -76,3 +113,21 @@ async def delete_service_request(id_: str):
 
     # FHIR: DELETE must return 204 No Content (no body)
     return None
+
+
+async def get_service_requests_by_identifier(use_type: str, value: str):
+    """Search for ServiceRequests by a specific identifier slice (e.g., 'usual' or 'official')."""
+    all_existing = await ServiceRequestTable.select()
+    results = []
+
+    for existing in all_existing:
+        data_dict = json.loads(existing["data"]) if isinstance(existing, dict) else json.loads(existing.data)
+
+        identifiers = data_dict.get("identifier", [])
+        for ident in identifiers:
+            # Check if this identifier matches the requested use type and value
+            if ident.get("use") == use_type and ident.get("value") == value:
+                results.append(data_dict)
+                break  # Found a match, no need to check other identifiers for this resource
+
+    return results

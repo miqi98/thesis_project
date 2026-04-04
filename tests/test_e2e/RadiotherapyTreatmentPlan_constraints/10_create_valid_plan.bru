@@ -1,0 +1,91 @@
+meta {
+  name: 10_create_valid_plan
+  type: http
+  seq: 10
+}
+
+post {
+  url: http://127.0.0.1:8000/RadiotherapyTreatmentPlan
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "ServiceRequest",
+    "meta": {
+      "profile": [
+        "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
+      ]
+    },
+    "status": "active",
+    "intent": "plan",
+    "subject": {"reference": "Patient/{{patient_id}}"},
+    "basedOn": [{"reference": "ServiceRequest/{{service_request_id}}"}],
+    "category": [
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1255724003",
+            "display": "treatment plan"
+          }
+        ]
+      }
+    ],
+    "code": {
+      "concept": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1287742003",
+            "display": "Radiotherapy course of treatment"
+          }
+        ]
+      }
+    },
+    "identifier": [
+      {
+        "use": "usual",
+        "system": "http://hospital.org/treatment-plan-display-name",
+        "value": "Plan 1"
+      },
+      {
+        "use": "official",
+        "system": "http://hospital.org/treatment-plan-official",
+        "value": "TP-001"
+      }
+    ],
+    "extension": [
+      {
+        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality-and-technique",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "1156506007",
+              "display": "External beam radiation therapy using photons"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-fractions-planned",
+        "valuePositiveInt": 30
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: in [200, 201]
+}
+
+script:post-response {
+  bru.setVar("plan_id", res.body.id);
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

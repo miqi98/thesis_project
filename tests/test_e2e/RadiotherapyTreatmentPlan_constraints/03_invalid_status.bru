@@ -1,11 +1,11 @@
 meta {
-  name: update radiotherapy treatment plan
+  name: 03_invalid_status
   type: http
-  seq: 11
+  seq: 3
 }
 
-put {
-  url: http://127.0.0.1:8000/Radiotherapytreatmentplan/{{plan_id}}
+post {
+  url: http://127.0.0.1:8000/RadiotherapyTreatmentPlan
   body: json
   auth: inherit
 }
@@ -13,29 +13,15 @@ put {
 body:json {
   {
     "resourceType": "ServiceRequest",
-    "id": "{{plan_id}}",
     "meta": {
       "profile": [
         "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
       ]
     },
+    "status": "invalid",
     "intent": "filler-order",
-    "status": "completed",
-    "subject": {
-      "reference": "Patient/{{patient_id}}"
-    },
-    "identifier": [
-      {
-        "use": "usual",
-        "system": "http://hospital.org/treatment-plan/display",
-        "value": "TP-12345"
-      },
-      {
-        "use": "official",
-        "system": "http://hospital.org/treatment-plan/official",
-        "value": "OFF-98765"
-      }
-    ],
+    "subject": {"reference": "Patient/{{patient_id}}"},
+    "basedOn": [{"reference": "ServiceRequest/{{service_request_id}}"}],
     "category": [
       {
         "coding": [
@@ -52,15 +38,27 @@ body:json {
         "coding": [
           {
             "system": "http://snomed.info/sct",
-            "code": "1255724003",
-            "display": "Radiotherapy treatment plan"
+            "code": "1287742003",
+            "display": "Radiotherapy course of treatment"
           }
         ]
       }
     },
+    "identifier": [
+      {
+        "use": "usual",
+        "system": "http://hospital.org/treatment-plan-display-name",
+        "value": "Plan 1"
+      },
+      {
+        "use": "official",
+        "system": "http://hospital.org/treatment-plan-official",
+        "value": "TP-001"
+      }
+    ],
     "extension": [
       {
-        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality",
+        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality-and-technique",
         "valueCodeableConcept": {
           "coding": [
             {
@@ -73,20 +71,16 @@ body:json {
       },
       {
         "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-fractions-planned",
-        "valuePositiveInt": 25
-      }
-    ],
-    "basedOn": [
-      {
-        "reference": "ServiceRequest/course-001"
+        "valuePositiveInt": 30
       }
     ]
   }
 }
 
 assert {
-  res.status: eq 200
-  res.body.status: eq completed
+  res.status: eq 422
+  res.body.resourceType: eq "OperationOutcome"
+  res.body.issue[0].details.text: contains "status must be one of"
 }
 
 settings {

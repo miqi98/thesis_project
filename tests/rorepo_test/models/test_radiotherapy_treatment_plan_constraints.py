@@ -19,7 +19,7 @@ BASE_PLAN = {
     },
     "extension": [
         {
-            "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality",
+            "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality-and-technique",
             "valueCodeableConcept": {
                 "coding": [
                     {
@@ -153,7 +153,7 @@ def test_missing_treatment_plan_category():
 def test_missing_modality_extension():
     """Test for the presence of the modality."""
     data = copy.deepcopy(BASE_PLAN)
-    data["extension"] = [e for e in data["extension"] if "codexrt-radiotherapy-modality" not in e["url"]]
+    data["extension"] = [e for e in data["extension"] if "codexrt-radiotherapy-modality-and-technique" not in e["url"]]
 
     with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentPlan(**data)
@@ -166,7 +166,7 @@ def test_modality_extension_missing_coding_details():
     """Test that missing system, code, or display in modality coding raises validation error."""
     data = copy.deepcopy(BASE_PLAN)
     for ext in data["extension"]:
-        if "codexrt-radiotherapy-modality" in ext["url"]:
+        if "codexrt-radiotherapy-modality-and-technique" in ext["url"]:
             del ext["valueCodeableConcept"]["coding"][0]["system"]
 
     with pytest.raises(ValidationError) as exc:
