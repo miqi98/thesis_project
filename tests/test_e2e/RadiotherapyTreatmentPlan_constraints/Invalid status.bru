@@ -13,28 +13,90 @@ post {
 body:json {
   {
     "resourceType": "ServiceRequest",
+    "id": "rtp-invalid-intent",
     "meta": {
       "profile": [
         "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
       ]
     },
+    "intent": "filler-order",
     "status": "unknown",
-    "intent": "plan",
+    "subject": {
+      "reference": "Patient/4a993224-7154-459f-b068-c85c51bb7910"
+    },
+    "identifier": [
+      {
+        "use": "usual",
+        "system": "http://hospital.org/treatment-plan/display",
+        "value": "TP-12345"
+      },
+      {
+        "use": "official",
+        "system": "http://hospital.org/treatment-plan/official",
+        "value": "OFF-98765"
+      }
+    ],
     "category": [
-      {"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1255724003",
+            "display": "treatment plan"
+          }
+        ]
+      }
     ],
     "code": {
       "concept": {
         "coding": [
-          {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
+          {
+            "system": "http://loinc.org",
+            "code": "1234-5",
+            "display": "Radiotherapy Treatment Plan"
+          }
         ]
       }
     },
-    "subject": {"reference": "Patient/example-patient-001"},
-    "basedOn": [{"reference": "ServiceRequest/course-prescription-001"}]
+    "extension": [
+      {
+        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://dicom.nema.org/resources/ontology/DCM",
+              "code": "RTMOD",
+              "display": "External Beam"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-fractions-planned",
+        "valuePositiveInt": 25
+      }
+    ],
+    "basedOn": [
+      {
+        "reference": "ServiceRequest/course-001"
+      }
+    ],
+    "replaces": [
+      {
+        "reference": "ServiceRequest/old-plan-001"
+      }
+    ]
   }
+}
+
+assert {
+  res.status: eq 422
+   res.body.resourceType: eq OperationOutcome
+  res.body.issue: isArray
+  res.body.issue[0].details.text: contains CodeX constraint
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
 }

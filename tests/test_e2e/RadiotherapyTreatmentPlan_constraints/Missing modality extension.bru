@@ -1,7 +1,7 @@
 meta {
   name: Missing modality extension
   type: http
-  seq: 1
+  seq: 7
 }
 
 post {
@@ -18,23 +18,68 @@ body:json {
         "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
       ]
     },
+    "identifier": [
+      {
+        "use": "usual",
+        "system": "http://hospital.example.org/treatment-plan-id",
+        "value": "TP-001"
+      },
+      {
+        "use": "official",
+        "system": "http://hospital.example.org/treatment-plan-id",
+        "value": "TP-001-OFF"
+      }
+    ],
+    "extension": [
+     {
+    "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-fractions-planned",
+    "valuePositiveInt": 25
+  }
+  
+    ],
     "status": "active",
-    "intent": "plan",
+    "intent": "filler-order",
     "category": [
-      {"coding": [{"system": "http://snomed.info/sct", "code": "1255724003", "display": "treatment plan"}]}
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1255724003",
+            "display": "treatment plan"
+          }
+        ]
+      }
     ],
     "code": {
       "concept": {
         "coding": [
-          {"system": "http://snomed.info/sct", "code": "1255724003", "display": "Radiotherapy treatment plan"}
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1255724003",
+            "display": "Radiotherapy treatment plan"
+          }
         ]
       }
     },
-    "subject": {"reference": "Patient/example-patient-001"},
-    "basedOn": [{"reference": "ServiceRequest/course-prescription-001"}]
+    "subject": {
+      "reference": "Patient/4a993224-7154-459f-b068-c85c51bb7910"
+    },
+    "basedOn": [
+      {
+        "reference": "ServiceRequest/course-prescription-001"
+      }
+    ]
   }
+  
+}
+
+assert {
+  res.status: eq 422
+  res.body.resourceType: eq OperationOutcome
+  res.body.issue[0].details.text: contains  modality extension is required
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
 }

@@ -1,0 +1,26 @@
+meta {
+  name: 13_get_updated_plan
+  type: http
+  seq: 12
+}
+
+get {
+  url: http://127.0.0.1:8000/Radiotherapytreatmentplan/{{plan_id}}
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq completed
+}
+
+script:post-response {
+  console.log("Successfully retrieved resource ID " + bru.getVar("plan_id") + ":");
+  console.log(res.body);
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

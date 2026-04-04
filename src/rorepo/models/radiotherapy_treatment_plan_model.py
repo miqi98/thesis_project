@@ -47,21 +47,12 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
             )
 
         # ---------------------------------------------------------------------
-        # 1. meta.profile must include CodeX Treatment Plan profile
+        # 1. meta.profile SHOULD include CodeX Treatment Plan profile
+        # Note: The IG specifies this as a "SHOULD", not a "SHALL".
+        # Therefore, we do not raise a strict validation error if it is missing
+        # to prevent breaking interoperability with valid resources.
         # ---------------------------------------------------------------------
-        CODEX_TP_PROFILE = (
-            "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
-        )
-        meta = values.get("meta")
-        profiles = get_field(meta, "profile", []) or []
-        if CODEX_TP_PROFILE not in profiles:
-            errors.append(
-                Issue(
-                    message="CodeX constraint: meta.profile must include the RadiotherapyTreatmentPlan profile URL",
-                    code="required",
-                    location=["meta", "profile"],
-                )
-            )
+        pass
 
         # ---------------------------------------------------------------------
         # 2. status must be one of CodeX allowed values

@@ -18,6 +18,18 @@ body:json {
         "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treated-plan"
       ]
     },
+    "identifier": [
+      {
+        "use": "usual",
+        "system": "http://hospital.org/identifiers/plan-display",
+        "value": "Plan A"
+      },
+      {
+        "use": "official",
+        "system": "http://hospital.org/identifiers/plan-official",
+        "value": "12345"
+      }
+    ],
     "code": {"coding": [{"system": "http://snomed.info/sct", "code": "1287742003"}]},
     "subject": {"reference": "Patient/example-patient-001"},
     "performedPeriod": {"start": "2023-01-01T00:00:00Z", "end": "2023-01-02T00:00:00Z"},
@@ -25,6 +37,12 @@ body:json {
   }
 }
 
+assert {
+  res.status: eq 422
+  res.body: contains status is required
+}
+
 settings {
   encodeUrl: true
+  timeout: 0
 }

@@ -154,6 +154,78 @@ class RadiotherapyTreatedPlan(Procedure):
                 )
             )
 
+        # ---------------------------------------------------------
+        # 7. identifier slices: displayName (usual) and official
+        # ---------------------------------------------------------
+        identifiers = values.get("identifier") or []
+        has_display_name = False
+        has_official = False
+
+        for idx, ident in enumerate(identifiers):
+            if isinstance(ident, dict):
+                use = ident.get("use")
+                system = ident.get("system")
+                val = ident.get("value")
+            else:
+                use = getattr(ident, "use", None)
+                system = getattr(ident, "system", None)
+                val = getattr(ident, "value", None)
+
+            if use == "usual":
+                has_display_name = True
+                if not system:
+                    errors.append(
+                        Issue(
+                            message="Identifier:displayName must have system",
+                            code="required",
+                            location=["identifier", idx, "system"],
+                        )
+                    )
+                if not val:
+                    errors.append(
+                        Issue(
+                            message="Identifier:displayName must have value",
+                            code="required",
+                            location=["identifier", idx, "value"],
+                        )
+                    )
+            elif use == "official":
+                has_official = True
+                if not system:
+                    errors.append(
+                        Issue(
+                            message="Identifier:official must have system",
+                            code="required",
+                            location=["identifier", idx, "system"],
+                        )
+                    )
+                if not val:
+                    errors.append(
+                        Issue(
+                            message="Identifier:official must have value",
+                            code="required",
+                            location=["identifier", idx, "value"],
+                        )
+                    )
+
+        if not has_display_name:
+            errors.append(
+                Issue(
+                    message="CodeX constraint: identifier must include a displayName slice (use = 'usual')",
+                    code="required",
+                    location=["identifier"],
+                )
+            )
+
+        if not has_official:
+            errors.append(
+                Issue(
+                    message="CodeX constraint: identifier must include an official slice (use = 'official')",
+                    code="required",
+                    location=["identifier"],
+                )
+            )
+
         if errors:
             raise_validation_error(errors, values)
 
