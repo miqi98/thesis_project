@@ -1,7 +1,7 @@
 meta {
-  name: Missing device
+  name: 05_missing_start
   type: http
-  seq: 9
+  seq: 5
 }
 
 post {
@@ -17,21 +17,26 @@ body:json {
     "participant": [
       {
         "actor": {
-          "reference": "Patient/8c675ad1-8103-4368-93b7-8e65942b0250",
-          "display": "Referenced Patient"
+          "reference": "Patient/{{patient_id}}"
         },
         "status": "accepted"
       },
       {
-        
+        "actor": {
+          "reference": "Device/RTMachine01",
+          "display": "Linear Accelerator"
+        },
         "status": "accepted"
       }
     ],
-    "start": "2025-04-02T09:00:00Z",
-    "end": "2025-04-02T09:30:00Z",
-    "description": "Radiotherapy planning session"
+    "end": "2023-10-01T11:00:00Z"
   }
-  
+}
+
+assert {
+  res.status: eq 422
+  res.body.resourceType: eq "OperationOutcome"
+  res.body.issue[0].details.text: contains "start"
 }
 
 settings {

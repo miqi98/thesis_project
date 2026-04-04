@@ -1,7 +1,7 @@
 meta {
-  name: Missing patien
+  name: 09_missing_patient_participant
   type: http
-  seq: 10
+  seq: 9
 }
 
 post {
@@ -16,7 +16,6 @@ body:json {
     "status": "booked",
     "participant": [
       {
-        
         "status": "accepted"
       },
       {
@@ -31,7 +30,12 @@ body:json {
     "end": "2025-04-02T09:30:00Z",
     "description": "Radiotherapy planning session"
   }
-  
+}
+
+assert {
+  res.status: eq 422
+  res.body.resourceType: eq "OperationOutcome"
+  res.body.issue[0].details.text: contains "Patient participant"
 }
 
 settings {

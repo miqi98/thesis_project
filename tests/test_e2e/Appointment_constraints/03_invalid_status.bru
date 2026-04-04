@@ -1,0 +1,46 @@
+meta {
+  name: 03_invalid_status
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://127.0.0.1:8000/Appointment
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "status": "invalid-status",
+    "participant": [
+      {
+        "actor": {
+          "reference": "Patient/{{patient_id}}"
+        },
+        "status": "accepted"
+      },
+      {
+        "actor": {
+          "reference": "Device/RTMachine01",
+          "display": "Linear Accelerator"
+        },
+        "status": "accepted"
+      }
+    ],
+    "start": "2023-10-01T10:00:00Z",
+    "end": "2023-10-01T11:00:00Z"
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.resourceType: eq "OperationOutcome"
+  res.body.issue[0].details.text: contains "status must be one of"
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
