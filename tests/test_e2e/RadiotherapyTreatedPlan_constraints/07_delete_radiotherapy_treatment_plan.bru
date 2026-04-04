@@ -1,0 +1,18 @@
+meta {
+  name: 07_delete_radiotherapy_treatment_plan
+  type: http
+  seq: 24
+}
+
+delete {
+  url: http://127.0.0.1:8000/RadiotherapyTreatmentPlan/{{plan_id}}
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+}
+
+settings {
+  encodeUrl: true
+}

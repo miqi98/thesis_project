@@ -1,7 +1,7 @@
 meta {
-  name: create radiotherapy treated plan
+  name: Identifier missing usual slice
   type: http
-  seq: 1
+  seq: 6
 }
 
 post {
@@ -22,10 +22,14 @@ body:json {
     "code": {"coding": [{"system": "http://snomed.info/sct", "code": "1287742003"}]},
     "subject": {"reference": "Patient/example-patient-001"},
     "performedPeriod": {"start": "2023-01-01T00:00:00Z", "end": "2023-01-02T00:00:00Z"},
-    "partOf": [{"reference": "Procedure/example-plan"}]
+    "partOf": [{"reference": "Procedure/example-plan"}],
+    "identifier": [
+      {"use": "official", "system": "http://example.com", "value": "official-id"}
+    ]
   }
 }
 
-settings {
-  encodeUrl: true
+assert {
+  res.status: eq 422
+  res.body: contains identifier must include a displayName slice
 }

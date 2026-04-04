@@ -59,9 +59,10 @@ class RadiotherapyTreatedPlanTable(Table):
 
     id = UUID(primary_key=True)  # FHIR resource ID
     status = Varchar(length=50, index=True, null=True)  # completed, entered-in-error, etc.
-    code = Varchar(length=100, index=True, null=True)  # Treatment code
+    start = Varchar(length=30, index=True, null=True)  # performedPeriod.start datetime (ISO string)
+    end = Varchar(length=30, index=True, null=True)  # performedPeriod.end datetime (ISO string)
     patient_ref = Varchar(length=100, index=True, null=True)  # reference to Patient resource
-    plan_ref = Varchar(length=100, index=True, null=True)  # reference to treatment plan
+    part_of_ref = Varchar(length=100, index=True, null=True)  # reference to RadiotherapyTreatmentPlan or ServiceRequest
 
     data = JSON()  # Full RadiotherapyTreatedPlan resource as JSON
 
