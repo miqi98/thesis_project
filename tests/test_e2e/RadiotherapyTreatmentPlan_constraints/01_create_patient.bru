@@ -1,7 +1,7 @@
 meta {
-  name: 10_create_patient
+  name: 01_create_patient
   type: http
-  seq: 10
+  seq: 1
 }
 
 post {
@@ -16,26 +16,33 @@ body:json {
     "identifier": [
       {
         "system": "http://hospital.org/mrn",
-        "value": "MRN-PLAN-E2E-TEST"
+        "value": "MRN-E2E-NEW-004"
       }
     ],
     "name": [
       {
-        "family": "Test",
+        "family": "Aziable",
         "given": [
-          "Plan-E2E"
+          "Kofi"
         ]
       }
     ],
     "gender": "male",
-    "birthDate": "1980-01-01"
+    "birthDate": "1988-09-05"
   }
-}
-
-vars:post-response {
-  patient_id: res.body.id
+  
+  
 }
 
 assert {
-  res.status: eq 200
+  res.status: in [200, 201]
+}
+
+script:post-response {
+  bru.setVar("patient_id", res.body.id);
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
 }

@@ -32,12 +32,6 @@ class CustomServiceRequest(ServiceRequest):
             )
         intent = values.get("intent")
 
-        # If intent is 'filler-order', delegate validation to RadiotherapyTreatmentPlan
-        if intent == "filler-order":
-            from rorepo.models.radiotherapy_treatment_plan_model import RadiotherapyTreatmentPlan
-
-            return RadiotherapyTreatmentPlan.check_codex_constraints(values)
-
         allowed_status = ["draft", "active", "on-hold", "revoked", "completed", "entered-in-error", "unknown"]
 
         status = values.get("status")
@@ -103,11 +97,27 @@ class CustomServiceRequest(ServiceRequest):
         if errors:
             raise_validation_error(errors, values)
 
-        # If intent is 'plan', delegate validation to RadiotherapyTreatmentPlan
+        # Delegate validation to RadiotherapyTreatmentPlan if intent is
+        # 'filler-order' and the modality extension is present
         intent = values.get("intent")
-        if intent == "plan":
+        extensions = values.get("extension", []) or []
+        modality_url = (
+            "http://hl7.org/fhir/us/codex-radiation-therapy/"
+            "StructureDefinition/codexrt-radiotherapy-modality-and-technique"
+        )
+        has_modality_ext = False
+
+        for ext in extensions:
+            ext_url = ext.get("url") if isinstance(ext, dict) else getattr(ext, "url", None)
+            if ext_url == modality_url:
+                has_modality_ext = True
+                break
+
+        if intent == "filler-order" and has_modality_ext:
+            # Defer import to avoid circular dependency
             from rorepo.models.radiotherapy_treatment_plan_model import RadiotherapyTreatmentPlan
 
+            # This now calls the @classmethod, which works correctly
             return RadiotherapyTreatmentPlan.check_codex_constraints(values)
 
         return values

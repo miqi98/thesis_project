@@ -1,0 +1,20 @@
+meta {
+  name: 13_delete_service_request
+  type: http
+  seq: 13
+}
+
+delete {
+  url: http://127.0.0.1:8000/ServiceRequest/{{service_request_id}}
+  body: file
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
