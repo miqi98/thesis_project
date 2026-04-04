@@ -11,7 +11,7 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
     This class represents the CodeX Radiotherapy Treatment Plan profile.
     """
 
-    @model_validator(mode="before")
+    @classmethod
     def check_codex_constraints(cls, values):
         """Validate CodeX-specific constraints for RadiotherapyTreatmentPlan."""
         errors = []
@@ -204,9 +204,7 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
         extensions = values.get("extension", []) or []
 
         # 6a. modality extension
-        MODALITY_URL = (
-            "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality"
-        )
+        MODALITY_URL = "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality-and-technique"
 
         modality_ext = next((e for e in extensions if get_url(e) == MODALITY_URL), None)
 
@@ -311,3 +309,8 @@ class RadiotherapyTreatmentPlan(CustomServiceRequest):
             raise_validation_error(errors, values)
 
         return values
+
+    @model_validator(mode="before")
+    def validate_model(cls, values):
+        """Validate the model by checking Codex constraints."""
+        return cls.check_codex_constraints(values)
