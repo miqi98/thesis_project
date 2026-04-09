@@ -1,0 +1,73 @@
+meta {
+  name: 03_create_radiotherapy_treatment_plan
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://127.0.0.1:8000/RadiotherapyTreatmentPlan
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "ServiceRequest",
+    "meta": {
+      "profile": [
+        "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
+      ]
+    },
+    "status": "active",
+    "intent": "plan",
+    "subject": {"reference": "Patient/{{patient_id}}"},
+    "basedOn": [{"reference": "ServiceRequest/{{service_request_id}}"}],
+    "category": [
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1255724003",
+            "display": "treatment plan"
+          }
+        ]
+      }
+    ],
+    "code": {
+      "concept": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1287742003",
+            "display": "Radiotherapy course of treatment"
+          }
+        ]
+      }
+    },
+    "identifier": [
+      {
+        "use": "usual",
+        "system": "http://hospital.org/treatment-plan-display-name",
+        "value": "RT Plan for John Doe"
+      },
+      {
+        "use": "official",
+        "system": "http://hospital.org/treatment-plan-id",
+        "value": "PLAN-001"
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: in [200, 201]
+}
+
+script:post-response {
+  bru.setVar("plan_id", res.body.id);
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

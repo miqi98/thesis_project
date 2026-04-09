@@ -15,6 +15,7 @@ from rorepo.api import (
     appointment,
     cap_st,
     radiotherapy_treatment_session,
+    radiotherapy_treated_plan,
 )
 
 app = FastAPI(title="SMRTup FHIR Simulation")
@@ -108,7 +109,10 @@ app.include_router(service_request.router, prefix="/ServiceRequest", tags=["Serv
 # NOTE: RadiotherapyTreatmentPlan inherits from ServiceRequest. It reuses the ServiceRequest
 # API router, and storage layer. Even though a separate database table
 # (RadiotherapyTreatmentPlanTable) is defined, the operations currently route through ServiceRequest.
-app.include_router(service_request.router, prefix="/Radiotherapytreatmentplan", tags=["Radiotherapytreatmentplan"])
+app.include_router(service_request.router, prefix="/RadiotherapyTreatmentPlan", tags=["RadiotherapyTreatmentPlan"])
+app.include_router(
+    radiotherapy_treated_plan.router, prefix="/RadiotherapyTreatedPlan", tags=["RadiotherapyTreatedPlan"]
+)
 app.include_router(appointment.router, prefix="/Appointment", tags=["Appointment"])
 app.include_router(
     radiotherapy_treatment_session.router, prefix="/RadiotherapyTreatmentSession", tags=["RadiotherapyTreatmentSession"]

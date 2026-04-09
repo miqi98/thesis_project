@@ -1,7 +1,7 @@
 meta {
   name: Missing status
   type: http
-  seq: 1
+  seq: 13
 }
 
 post {
@@ -39,7 +39,7 @@ body:json {
 
 assert {
   res.status: eq 422
-  res.body: contains status is required
+  res.body.issue[0].details.text: contains RadiotherapyTreatedPlan.status is required
 }
 
 settings {

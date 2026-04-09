@@ -33,9 +33,5 @@ async def delete_radiotherapy_treated_plan_route(id_: str):
 async def get_radiotherapy_treated_plan(id_: str):
     """Retrieve a radiotherapy treated plan resource by ID."""
     plan_dict = await radiotherapy_treated_plan_service.read_radiotherapy_treated_plan(id_)
-    # If it's an OperationOutcome, return as-is
-    if plan_dict.get("resourceType") == "OperationOutcome":
-        return plan_dict
-    # Otherwise, cast to RadiotherapyTreatedPlan
-    plan = RadiotherapyTreatedPlan(**plan_dict)
-    return plan.model_dump()
+    # Return the stored data directly without re-validating
+    return plan_dict

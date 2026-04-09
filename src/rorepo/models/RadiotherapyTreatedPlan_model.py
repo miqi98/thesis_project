@@ -27,7 +27,12 @@ class RadiotherapyTreatedPlan(Procedure):
         )
 
         meta = values.get("meta")
-        profiles = meta.get("profile") if meta else None
+        profiles = None
+        if meta:
+            if isinstance(meta, dict):
+                profiles = meta.get("profile")
+            else:
+                profiles = getattr(meta, "profile", None)
 
         if not profiles or expected_profile not in profiles:
             errors.append(

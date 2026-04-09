@@ -1,0 +1,72 @@
+meta {
+  name: 02_create_service_request
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://127.0.0.1:8000/ServiceRequest
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "ServiceRequest",
+    "meta": {
+      "profile": [
+        "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-request"
+      ]
+    },
+    "status": "active",
+    "intent": "original-order",
+    "subject": {"reference": "Patient/{{patient_id}}"},
+    "code": {
+      "concept": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1287742003",
+            "display": "Radiotherapy course of treatment"
+          }
+        ]
+      }
+    },
+    "category": [
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "108290001",
+            "display": "Radiation oncology AND/OR radiotherapy"
+          }
+        ]
+      }
+    ],
+    "identifier": [
+      {
+        "use": "usual",
+        "system": "http://hospital.org/request-display-name",
+        "value": "RT Request for John Doe"
+      },
+      {
+        "use": "official",
+        "system": "http://hospital.org/request-id",
+        "value": "REQ-001"
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: in [200, 201]
+}
+
+script:post-response {
+  bru.setVar("service_request_id", res.body.id);
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
