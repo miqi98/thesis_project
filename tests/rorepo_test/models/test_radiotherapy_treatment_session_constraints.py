@@ -57,7 +57,7 @@ BASE_SESSION = {
 # CLASS
 # -----------------------------
 def test_invalid_class():
-    """Test that class must be AMB or IMP."""
+    """Test that class must be from ActEncounterCode."""
     data = copy.deepcopy(BASE_SESSION)
     data["class"][0]["coding"][0]["code"] = "WRONG"
 
@@ -65,22 +65,37 @@ def test_invalid_class():
         RadiotherapyTreatmentSession(**data)
 
     errors = exc.value.errors()
-    assert any("class must be 'AMB' or 'IMP'" in e["msg"] for e in errors)
+    assert any("standard ActEncounterCode" in e["msg"] for e in errors)
 
 
 # -----------------------------
 # STATUS
 # -----------------------------
 def test_invalid_status():
-    """Test that status must be in-progress or finished."""
+    """Test that status must be a valid FHIR Encounter.status value."""
     data = copy.deepcopy(BASE_SESSION)
-    data["status"] = "planned"
+    data["status"] = "not-a-valid-status"
 
     with pytest.raises(ValidationError) as exc:
         RadiotherapyTreatmentSession(**data)
 
     errors = exc.value.errors()
-    assert any("status must be 'in-progress' or 'finished'" in e["msg"] for e in errors)
+    assert any("Encounter.status must be one of" in e["msg"] for e in errors)
+
+
+# -----------------------------
+# STATUS - valid values
+# -----------------------------
+@pytest.mark.parametrize(
+    "status",
+    ["planned", "arrived", "triaged", "in-progress", "onleave", "finished", "cancelled", "entered-in-error", "unknown"],
+)
+def test_valid_status_values(status):
+    """Test that all standard FHIR Encounter.status values are accepted."""
+    data = copy.deepcopy(BASE_SESSION)
+    data["status"] = status
+    session = RadiotherapyTreatmentSession(**data)
+    assert session.status == status
 
 
 # -----------------------------

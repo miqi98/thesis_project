@@ -20,11 +20,24 @@ body:json {
     },
     "status": "completed",
     "code": {"coding": [{"system": "http://snomed.info/sct", "code": "1287742003"}]},
-    "subject": {"reference": "Patient/example-patient-001"},
-    "performedPeriod": {"start": "2023-01-01T00:00:00Z", "end": "2023-01-02T00:00:00Z"}
+    "subject": {"reference": "Patient/example-patient-id"},
+    "performedPeriod": {"start": "2023-01-01T00:00:00Z", "end": "2023-01-02T00:00:00Z"},
+    "identifier": [
+      {"use": "usual", "system": "http://example.com", "value": "display-name"},
+      {"use": "official", "system": "http://example.com", "value": "official-id"}
+    ]
   }
+}
+
+assert {
+  res.status: eq 422
+  res.body.issue[0].details.text: '''
+    contains RadiotherapyTreatedPlan.partOf is required (must reference RadiotherapyPlan
+    RadiotherapyTreatedPlan.partOf is required (must reference RadiotherapyPlan)
+  '''
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
 }

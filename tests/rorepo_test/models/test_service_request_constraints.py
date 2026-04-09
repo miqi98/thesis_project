@@ -163,8 +163,8 @@ def test_valid_service_request_with_all_intents():
     valid_intents = ["order", "plan", "original-order", "reflex-order", "filler-order", "instance-order"]
 
     for intent in valid_intents:
-        # Skip 'plan' intent as it delegates to RadiotherapyTreatmentPlan
-        if intent == "plan":
+        # Skip 'filler-order' intent as it delegates to RadiotherapyTreatmentPlan
+        if intent == "filler-order":
             continue
 
         data = copy.deepcopy(BASE_SERVICE_REQUEST)

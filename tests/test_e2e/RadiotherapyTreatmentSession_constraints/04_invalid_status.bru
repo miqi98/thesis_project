@@ -1,7 +1,8 @@
+
 meta {
   name: Invalid status
   type: http
-  seq: 1
+  seq: 7
 }
 
 post {
@@ -23,7 +24,7 @@ body:json {
         ]
       }
     ],
-    "status": "planned",
+    "status": "not-a-valid-status",
     "type": [
       {
         "coding": [
@@ -49,6 +50,10 @@ body:json {
     "subject": {"reference": "Patient/example-patient-001"},
     "location": [{"location": {"reference": "Location/example-location"}}]
   }
+}
+assert {
+  res.status: eq 422
+  res.body: contains Encounter.status must be one of
 }
 
 settings {

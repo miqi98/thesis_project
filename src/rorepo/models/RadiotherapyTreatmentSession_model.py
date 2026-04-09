@@ -41,7 +41,7 @@ class RadiotherapyTreatmentSession(Encounter):
             return codings
 
         # ---------------------------------------------------------
-        # 1. class_fhir (alias: "class") must be AMB or IMP
+        # 1. class_fhir (alias: "class") standard ActEncounterCode values
         # ---------------------------------------------------------
         class_list = values.get("class") or values.get("class_fhir")
 
@@ -58,23 +58,37 @@ class RadiotherapyTreatmentSession(Encounter):
                 coding_list = class_item.coding or []
                 code = coding_list[0].code if coding_list else None
 
-            if code not in {"AMB", "IMP"}:
+            allowed_classes = {"AMB", "EMER", "FLD", "HH", "IMP", "ACUTE", "NONAC", "OBSENC", "PRENC", "SS", "VR"}
+            if code not in allowed_classes:
                 errors.append(
                     Issue(
-                        message=f"Encounter.class must be 'AMB' or 'IMP', not '{code}'",
+                        message=f"Encounter.class code '{code}' is not in the standard ActEncounterCode value set.",
                         code="value",
                         location=["class"],
                     )
                 )
 
         # ---------------------------------------------------------
-        # 2. status must be in-progress or finished
+        # 2. status must be a valid FHIR Encounter.status value
         # ---------------------------------------------------------
+        # FHIR Encounter.status allowed values as of R4: 'planned', ' arrived',
+        # 'triaged', 'in-progress', 'onleave', 'finished', 'cancelled', 'entered-in-error', 'unknown'
+        allowed_statuses = {
+            "planned",
+            "arrived",
+            "triaged",
+            "in-progress",
+            "onleave",
+            "finished",
+            "cancelled",
+            "entered-in-error",
+            "unknown",
+        }
         status = values.get("status")
-        if status not in {"in-progress", "finished"}:
+        if status not in allowed_statuses:
             errors.append(
                 Issue(
-                    message=f"Encounter.status must be 'in-progress' or 'finished', not '{status}'",
+                    message=f"Encounter.status must be one of {sorted(allowed_statuses)}, not '{status}'",
                     code="value",
                     location=["status"],
                 )
