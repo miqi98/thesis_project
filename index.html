@@ -717,9 +717,10 @@
 <hr />
 <h2 id="features">✨ Features</h2>
 <ul>
-<li>Support for mock services and interface simulation</li>
-<li>Logging and traceability of test interactions</li>
-<li>Lightweight and developer-friendly setup</li>
+<li>FastAPI based REST API</li>
+<li>Piccolo ORM with SQLite storage</li>
+<li>AUtomatic schema detection and migration generation</li>
+<li>Mock services for workflow simulation</li>
 </ul>
 <hr />
 <h2 id="usage">🚀 Usage</h2>
@@ -739,10 +740,18 @@
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>pip<span class="w"> </span>install<span class="w"> </span>.
 </code></pre></div>
 <ol>
-<li>Run the testbed:</li>
+<li>Prepare the database:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>main.py
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Run Piccolo migrations</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>run_migrations.py
 </code></pre></div>
+<p>This detects schema changes in <code>src/rorepo/storage/tables.py</code>, generates migration files in <code>src/rorepo/storage/piccolo_migrations</code>, and applies pending migrations to the SQLite database at <code>database/rorepo.sqlite</code>.</p>
+<ol>
+<li>To start the API</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uvicorn<span class="w"> </span>src.rorepo.main:app<span class="w"> </span>--reload
+</code></pre></div>
+<p>The API will be available at http://127.0.0.1:8000</p>
 <ol>
 <li>Customize configuration in <code>config/</code> to define your test scenarios.</li>
 </ol>
