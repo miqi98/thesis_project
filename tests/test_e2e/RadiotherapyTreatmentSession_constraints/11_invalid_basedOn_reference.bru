@@ -1,8 +1,7 @@
-
 meta {
-  name: Invalid status
+  name: Invalid basedOn reference
   type: http
-  seq: 7
+  seq: 9
 }
 
 post {
@@ -24,7 +23,7 @@ body:json {
         ]
       }
     ],
-    "status": "not-a-valid-status",
+    "status": "in-progress",
     "type": [
       {
         "coding": [
@@ -48,14 +47,21 @@ body:json {
       }
     ],
     "subject": {"reference": "Patient/example-patient-001"},
-    "location": [{"location": {"reference": "Location/example-location"}}]
+    "location": [{"location": {"reference": "Location/example-location"}}],
+    "basedOn": [
+      {
+        "reference": "ServiceRequest/wrong-reference"
+      }
+    ]
   }
 }
+
 assert {
   res.status: eq 422
-  res.body: contains Encounter.status must be one of
+  res.body.issue[0].details.text: contains Encounter.basedOn must reference RadiotherapyPlannedPhase
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
 }

@@ -1,0 +1,48 @@
+meta {
+  name: create patient for radiotherapy treatment session
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://127.0.0.1:8000/Patient
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Patient",
+    "identifier": [
+      {
+        "system": "http://hospital.org/mrn",
+        "value": "SMRTUP-RT-001"
+      }
+    ],
+    "name": [
+      {
+        "family": "Smith",
+        "given": [
+          "Ava"
+        ]
+      }
+    ],
+    "gender": "female",
+    "birthDate": "1990-05-15"
+  }
+
+}
+
+assert {
+  res.status: eq 200
+  res.body.resourceType: eq Patient
+}
+
+script:post-response {
+  bru.setVar("patient_id", res.body.id);
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

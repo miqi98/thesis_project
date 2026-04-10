@@ -31,10 +31,7 @@ body:json {
 
 assert {
   res.status: eq 422
-  res.body.issue[0].details.text: '''
-    contains RadiotherapyTreatedPlan.partOf is required (must reference RadiotherapyPlan
-    RadiotherapyTreatedPlan.partOf is required (must reference RadiotherapyPlan)
-  '''
+  res.body.issue[0].details.text: contains RadiotherapyTreatedPlan.partOf is required (must reference RadiotherapyPlan)
 }
 
 settings {
