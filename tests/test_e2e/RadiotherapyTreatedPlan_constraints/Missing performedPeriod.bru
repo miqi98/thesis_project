@@ -1,0 +1,40 @@
+meta {
+  name: Missing performedPeriod
+  type: http
+  seq: 18
+}
+
+post {
+  url: http://127.0.0.1:8000/RadiotherapyTreatedPlan
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Procedure",
+    "meta": {
+      "profile": [
+        "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treated-plan"
+      ]
+    },
+    "status": "completed",
+    "code": {"coding": [{"system": "http://snomed.info/sct", "code": "1287742003"}]},
+    "subject": {"reference": "Patient/example-patient-id"},
+    "partOf": [{"reference": "ServiceRequest/example-plan-id"}],
+    "identifier": [
+      {"use": "usual", "system": "http://example.com", "value": "display-name"},
+      {"use": "official", "system": "http://example.com", "value": "official-id"}
+    ]
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.issue[0].details.text: contains  RadiotherapyTreatedPlan.performedPeriod is required
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

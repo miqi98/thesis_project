@@ -1,0 +1,89 @@
+meta {
+  name: 12_update_plan
+  type: http
+  seq: 12
+}
+
+put {
+  url: http://127.0.0.1:8000/RadiotherapyTreatmentPlan/{{plan_id}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "ServiceRequest",
+    "id": "{{plan_id}}",
+    "meta": {
+      "profile": [
+        "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-treatment-plan"
+      ]
+    },
+    "status": "completed",
+    "intent": "plan",
+    "subject": {"reference": "Patient/{{patient_id}}"},
+    "basedOn": [{"reference": "ServiceRequest/{{service_request_id}}"}],
+    "category": [
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1255724003",
+            "display": "treatment plan"
+          }
+        ]
+      }
+    ],
+    "code": {
+      "concept": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1287742003",
+            "display": "Radiotherapy course of treatment"
+          }
+        ]
+      }
+    },
+    "identifier": [
+      {
+        "use": "usual",
+        "system": "http://hospital.org/treatment-plan-display-name",
+        "value": "Plan 1 Updated"
+      },
+      {
+        "use": "official",
+        "system": "http://hospital.org/treatment-plan-official",
+        "value": "TP-001-UPD"
+      }
+    ],
+    "extension": [
+      {
+        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality-and-technique",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "1156506007",
+              "display": "External beam radiation therapy using photons"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-fractions-planned",
+        "valuePositiveInt": 25
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: in [200, 201]
+  res.body.status: eq "completed"
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

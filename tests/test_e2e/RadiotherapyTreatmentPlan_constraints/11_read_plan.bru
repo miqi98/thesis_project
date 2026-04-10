@@ -1,0 +1,23 @@
+meta {
+  name: 11_read_plan
+  type: http
+  seq: 11
+}
+
+get {
+  url: http://127.0.0.1:8000/RadiotherapyTreatmentPlan/{{plan_id}}
+  body: inherit
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body.resourceType: eq "ServiceRequest"
+  res.body.id: eq "{{plan_id}}"
+  res.body.intent: eq "plan"
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

@@ -1,0 +1,82 @@
+meta {
+  name: 02_create_base_service_request
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://127.0.0.1:8000/ServiceRequest
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "ServiceRequest",
+    "status": "active",
+    "intent": "original-order",
+    "subject": { "reference": "Patient/{{patient_id}}" },
+    "category": [
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "course-prescription",
+            "display": "radiotherapy course-prescription"
+          }
+        ]
+      }
+    ],
+    "code": {
+      "concept": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "1287742003",
+            "display": "Radiotherapy course of treatment"
+          }
+        ]
+      }
+    },
+    "extension": [
+      {
+        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-modality-and-technique",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "1156506007",
+              "display": "External beam radiation therapy using photons"
+            }
+          ]
+        }
+      },
+      {
+        "url": "http://hl7.org/fhir/us/codex-radiation-therapy/StructureDefinition/codexrt-radiotherapy-technique",
+        "valueCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "1162809001",
+              "display": "Intensity modulated radiation therapy"
+            }
+          ]
+        }
+      }
+    ]
+  }
+  
+}
+
+assert {
+  res.status: in [200, 201]
+}
+
+script:post-response {
+  bru.setVar("service_request_id", res.body.id);
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

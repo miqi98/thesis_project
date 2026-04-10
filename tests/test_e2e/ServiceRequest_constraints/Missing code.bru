@@ -1,0 +1,26 @@
+meta {
+  name: Missing code
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://127.0.0.1:8000/ServiceRequest
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "ServiceRequest",
+    "status": "active",
+    "intent": "plan",
+    "subject": {
+      "reference": "Patient/example-patient-001"
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+}

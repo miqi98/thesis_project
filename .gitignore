@@ -60,3 +60,13 @@ scratch/
 # MkDocs
 site/
 
+# Local database file
+database/
+
+# Ignore Piccolo migrations
+src/rorepo/storage/piccolo_migrations/*
+
+# Project specific
+src/rorepo/intressants/
+testbase_env/
+TODO.md

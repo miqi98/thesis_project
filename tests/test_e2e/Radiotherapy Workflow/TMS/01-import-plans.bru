@@ -1,0 +1,54 @@
+meta {
+  name: 01-import-plans
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://127.0.0.1:8000
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Bundle",
+    "type": "transaction",
+    "entry": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "RadiotherapyTreatmentPlan"
+        },
+        "resource": {
+          "resourceType": "RadiotherapyTreatmentPlan",
+          "id": "plan-1",
+          "status": "approved",
+          "description": "IMRT Plan for Pelvis",
+          "subject": {
+            "reference": "Patient/example-patient"
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "url": "RadiotherapyTreatmentPlan"
+        },
+        "resource": {
+          "resourceType": "RadiotherapyTreatmentPlan",
+          "id": "plan-2",
+          "status": "approved",
+          "description": "Boost Plan",
+          "subject": {
+            "reference": "Patient/example-patient"
+          }
+        }
+      }
+    ]
+  }
+}
+
+settings {
+  encodeUrl: true
+}

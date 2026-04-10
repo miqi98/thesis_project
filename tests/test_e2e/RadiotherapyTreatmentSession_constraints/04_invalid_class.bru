@@ -1,0 +1,63 @@
+meta {
+  name: Invalid class
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://127.0.0.1:8000/RadiotherapyTreatmentSession
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Encounter",
+    "class": [
+      {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+            "code": "WRONG"
+          }
+        ]
+      }
+    ],
+    "status": "in-progress",
+    "type": [
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "108290001",
+            "display": "Radiotherapy treatment planning"
+          }
+        ]
+      }
+    ],
+    "serviceType": [
+      {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "127787004",
+            "display": "Radiotherapy procedure"
+          }
+        ]
+      }
+    ],
+    "subject": {"reference": "Patient/example-patient-001"},
+    "location": [{"location": {"reference": "Location/example-location"}}]
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.resourceType: eq OperationOutcome
+  res.body.issue[0].details.text: contains Encounter.class code 'WRONG' is not in the standard ActEncounterCode value set.
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

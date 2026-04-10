@@ -1,0 +1,52 @@
+meta {
+  name: update patient
+  type: http
+  seq: 2
+}
+
+put {
+  url: http://127.0.0.1:8000/Patient/c5aebdcf-f705-4965-91ee-8f8a95179866
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Patient",
+    "identifier": [
+      {
+        "system": "http://hospital.org/mrn",
+        "value": "C-90210"
+      }
+    ],
+    "name": [
+      {
+        "family": "Mbaye",
+        "given": ["Aminata"]
+      }
+    ],
+    "gender": "female",
+    "birthDate": "1989-07-14",
+    "telecom": [
+      {
+        "system": "email",
+        "value": "aminata.mbaye@example.com",
+        "use": "home"
+      }
+    ],
+    "address": [
+      {
+        "line": ["Rue des Orchidées 12"],
+        "city": "Namur",
+        "postalCode": "5000",
+        "country": "BE"
+      }
+    ]
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

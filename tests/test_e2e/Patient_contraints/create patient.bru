@@ -1,0 +1,61 @@
+meta {
+  name: create patient
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://127.0.0.1:8000/Patient
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Patient",
+    "identifier": [
+      {
+        "system": "http://hospital.org/mrn",
+        "value": "C-2309"
+      }
+    ],
+    "name": [
+      {
+        "family": "Mbogo",
+        "given": ["Ania"]
+      }
+    ],
+    "gender": "female",
+    "birthDate": "1999-07-14",
+    "telecom": [
+      {
+        "system": "email",
+        "value": "ania.mbogo@example.com",
+        "use": "home"
+      }
+    ],
+    "address": [
+      {
+        "line": ["Rue des Orchidées 78"],
+        "city": "Namur",
+        "postalCode": "5000",
+        "country": "BE"
+      }
+    ]
+  }
+  
+}
+
+assert {
+  res.status: eq 200
+  res.status: eq 422
+  res.body.resourceType: eq OperationOutcome
+  res.body.issue[0].details.text: contains already exists.
+  res.body.issue: isArray
+   res.body.issue[0].location[0]: eq identifier
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

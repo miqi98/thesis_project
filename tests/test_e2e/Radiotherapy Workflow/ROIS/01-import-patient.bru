@@ -1,0 +1,14 @@
+meta {
+  name: 01-import-patient
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://127.0.0.1:8000/Patient/{{patient_id}}
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+}

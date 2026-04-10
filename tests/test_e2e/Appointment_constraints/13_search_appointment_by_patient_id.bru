@@ -1,0 +1,26 @@
+meta {
+  name: 13_search_appointment_by_patient_id
+  type: http
+  seq: 13
+}
+
+get {
+  url: http://127.0.0.1:8000/Appointment
+  body: none
+  auth: inherit
+}
+
+params:query {
+  patient: Patient/{{patient_id}}
+}
+
+assert {
+  res.status: eq 422
+  res.body.resourceType: eq OperationOutcome
+  res.body.issue[0].details.text: contains A search parameter such as 'patient' is required
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
