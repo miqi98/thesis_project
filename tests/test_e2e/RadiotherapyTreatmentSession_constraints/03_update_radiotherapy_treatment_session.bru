@@ -1,11 +1,11 @@
 meta {
-  name: Invalid basedOn reference
+  name: update radiotherapy treatment session
   type: http
-  seq: 1
+  seq: 3
 }
 
-post {
-  url: http://127.0.0.1:8000/RadiotherapyTreatmentSession
+put {
+  url: http://127.0.0.1:8000/RadiotherapyTreatmentSession/{{session_id}}
   body: json
   auth: inherit
 }
@@ -23,7 +23,7 @@ body:json {
         ]
       }
     ],
-    "status": "in-progress",
+    "status": "finished",
     "type": [
       {
         "coding": [
@@ -37,25 +37,30 @@ body:json {
     ],
     "serviceType": [
       {
-        "coding": [
-          {
-            "system": "http://snomed.info/sct",
-            "code": "127787004",
-            "display": "Radiotherapy procedure"
-          }
-        ]
+        "concept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "127787004",
+              "display": "Radiotherapy procedure"
+            }
+          ]
+        }
       }
     ],
-    "subject": {"reference": "Patient/example-patient-001"},
+    "subject": {"reference": "Patient/{{patient_id}}"},
     "location": [{"location": {"reference": "Location/example-location"}}],
-    "basedOn": [
-      {
-        "reference": "ServiceRequest/wrong-reference"
-      }
-    ]
+    "basedOn": [{"reference": "RadiotherapyPlannedPhase/example-phase"}]
   }
+}
+
+assert {
+  res.status: eq 200
+  res.body.resourceType: eq Encounter
+  res.body.status: eq "finished"
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
 }

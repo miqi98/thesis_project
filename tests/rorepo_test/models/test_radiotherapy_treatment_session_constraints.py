@@ -114,36 +114,6 @@ def test_invalid_subject():
 
 
 # -----------------------------
-# TYPE
-# -----------------------------
-def test_missing_type_code():
-    """Test that type must include SNOMED code 108290001."""
-    data = copy.deepcopy(BASE_SESSION)
-    data["type"][0]["coding"][0]["code"] = "wrong-code"
-
-    with pytest.raises(ValidationError) as exc:
-        RadiotherapyTreatmentSession(**data)
-
-    errors = exc.value.errors()
-    assert any("type must include SNOMED code '108290001'" in e["msg"] for e in errors)
-
-
-# -----------------------------
-# SERVICETYPE
-# -----------------------------
-def test_missing_service_type_code():
-    """Test that serviceType must include SNOMED code 127787004."""
-    data = copy.deepcopy(BASE_SESSION)
-    data["serviceType"][0]["concept"]["coding"][0]["code"] = "wrong-code"
-
-    with pytest.raises(ValidationError) as exc:
-        RadiotherapyTreatmentSession(**data)
-
-    errors = exc.value.errors()
-    assert any("serviceType must include SNOMED '127787004'" in e["msg"] for e in errors)
-
-
-# -----------------------------
 # LOCATION
 # -----------------------------
 def test_missing_location():

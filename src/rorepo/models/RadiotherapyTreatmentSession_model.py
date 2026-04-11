@@ -109,22 +109,7 @@ class RadiotherapyTreatmentSession(Encounter):
             )
 
         # ---------------------------------------------------------
-        # 4. type must include SNOMED 108290001
-        # ---------------------------------------------------------
-        type_items = values.get("type", [])
-        type_codes = {c.get("code") if isinstance(c, dict) else c.code for c in extract_codings(type_items)}
-
-        if "108290001" not in type_codes:
-            errors.append(
-                Issue(
-                    message="Encounter.type must include SNOMED code '108290001' (Radiotherapy treatment planning)",
-                    code="value",
-                    location=["type"],
-                )
-            )
-
-        # ---------------------------------------------------------
-        # 5. serviceType must include SNOMED 127787004
+        # 4. serviceType must include SNOMED 127787004
         # ---------------------------------------------------------
         service_items = values.get("serviceType", [])
         service_codings = extract_codings(service_items)

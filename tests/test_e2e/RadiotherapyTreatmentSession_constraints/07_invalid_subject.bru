@@ -1,7 +1,7 @@
 meta {
   name: Invalid subject
   type: http
-  seq: 1
+  seq: 6
 }
 
 post {
@@ -51,6 +51,13 @@ body:json {
   }
 }
 
+assert {
+  res.status: eq 422
+  res.body.resourceType: eq OperationOutcome
+  res.body.issue[0].details.text: contains Encounter.subject must reference a Patient
+}
+
 settings {
   encodeUrl: true
+  timeout: 0
 }
