@@ -1,7 +1,7 @@
 meta {
-  name: Missing type code
+  name: Missing serviceType code
   type: http
-  seq: 1
+  seq: 7
 }
 
 post {
@@ -29,8 +29,8 @@ body:json {
         "coding": [
           {
             "system": "http://snomed.info/sct",
-            "code": "wrong-code",
-            "display": "Wrong type"
+            "code": "108290001",
+            "display": "Radiotherapy treatment planning"
           }
         ]
       }
@@ -40,8 +40,7 @@ body:json {
         "coding": [
           {
             "system": "http://snomed.info/sct",
-            "code": "127787004",
-            "display": "Radiotherapy procedure"
+            "code": "wrong-code"
           }
         ]
       }
@@ -51,6 +50,13 @@ body:json {
   }
 }
 
+assert {
+  res.status: eq 422
+  res.body.resourceType: eq OperationOutcome
+  res.body.issue[0].details.text: contains Encounter.serviceType must include SNOMED '127787004' (Radiotherapy procedure)
+}
+
 settings {
   encodeUrl: true
+  timeout: 0
 }

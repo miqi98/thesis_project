@@ -31,5 +31,5 @@ body:json {
 
 assert {
   res.status: eq 422
-  res.body: contains identifier must include a displayName slice
+  res.body.issue[0].details.text: contains CodeX constraint: identifier must include a displayName slice (use = 'usual')
 }

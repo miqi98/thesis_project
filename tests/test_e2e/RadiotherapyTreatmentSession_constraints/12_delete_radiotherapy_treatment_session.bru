@@ -1,0 +1,20 @@
+meta {
+  name: delete radiotherapy treatment session
+  type: http
+  seq: 11
+}
+
+delete {
+  url: http://127.0.0.1:8000/RadiotherapyTreatmentSession/{{session_id}}
+  body: inherit
+  auth: inherit
+}
+
+assert {
+  res.status: in 200
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
