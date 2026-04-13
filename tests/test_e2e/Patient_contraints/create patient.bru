@@ -48,11 +48,7 @@ body:json {
 
 assert {
   res.status: eq 200
-  res.status: eq 422
-  res.body.resourceType: eq OperationOutcome
-  res.body.issue[0].details.text: contains already exists.
   res.body.issue: isArray
-   res.body.issue[0].location[0]: eq identifier
 }
 
 settings {

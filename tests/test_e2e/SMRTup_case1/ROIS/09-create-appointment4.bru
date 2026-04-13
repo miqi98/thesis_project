@@ -1,0 +1,49 @@
+meta {
+  name: 09-create-appointment4
+  type: http
+  seq: 9
+}
+
+post {
+  url: http://127.0.0.1:8000/Appointment
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Appointment",
+    "status": "booked",
+    "participant": [
+      {
+        "actor": {
+          "reference": "Patient/{{patient_id4}}",
+          "display": "Bob4 Wilson"
+        },
+        "status": "accepted"
+      },
+      {
+        "actor": {
+          "reference": "Device/RTMachine04",
+          "display": "Linear Accelerator"
+        },
+        "status": "accepted"
+      }
+    ],
+    "start": "2026-05-01T12:00:00Z",
+    "end": "2026-05-01T12:30:00Z"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  bru.setVar("appointment_id4", res.body.id);
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

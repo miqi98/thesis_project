@@ -1,0 +1,44 @@
+meta {
+  name: 05-create-patient5
+  type: http
+  seq: 5
+}
+
+post {
+  url: http://127.0.0.1:8000/Patient
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "resourceType": "Patient",
+    "identifier": [
+      {
+        "system": "http://hospital.org/mrn",
+        "value": "CAS1-PAT5"
+      }
+    ],
+    "name": [
+      {
+        "family": "Taylor",
+        "given": ["Emma5"]
+      }
+    ],
+    "gender": "female",
+    "birthDate": "1980-09-30"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  bru.setVar("patient_id5", res.body.id);
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

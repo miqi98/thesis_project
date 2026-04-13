@@ -10,7 +10,7 @@ from rorepo.helpers.fhir_utils import Issue, raise_validation_error
 async def save_radiotherapy_treatment_session(id_: str, resource: RadiotherapyTreatmentSession):
     """Save a new radiotherapy treatment session to the database."""
     resource.id = id_
-    period = resource.period
+    period = getattr(resource, "actualPeriod", None) or getattr(resource, "period", None)
     start = getattr(period, "start", None) if period else None
     end = getattr(period, "end", None) if period else None
     subject_ref = getattr(resource.subject, "reference", None) if resource.subject else None
@@ -41,7 +41,7 @@ async def update_radiotherapy_treatment_session(id_: str, resource: Radiotherapy
         raise_validation_error([Issue("RadiotherapyTreatmentSession not found", code="not-found")], id_)
 
     resource.id = id_
-    period = resource.period
+    period = getattr(resource, "actualPeriod", None) or getattr(resource, "period", None)
     start = getattr(period, "start", None) if period else None
     end = getattr(period, "end", None) if period else None
     subject_ref = getattr(resource.subject, "reference", None) if resource.subject else None
